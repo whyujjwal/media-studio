@@ -11,6 +11,32 @@
       "invoke": "ms sfx <preset> --out f.wav [--seed N] [--dur S]",
       "install": "ms run uv python install 3.13 && ms run uv venv --python 3.13 envs/sfx && ms run uv pip install --python envs/sfx/bin/python numpy pytest",
       "verified": "2026-11-17"
+    },
+    {
+      "id": "kokoro-tts",
+      "kind": "speech",
+      "status": "installed",
+      "env": "envs/speech",
+      "license": "Apache-2.0",
+      "license_source": "docs/licenses/kokoro-tts.txt",
+      "size_gb": 0.97,
+      "invoke": "ms tts \"<text>\" --out f.wav [--voice am_michael]",
+      "install": "ms run uv python install 3.13 && ms run uv venv --python 3.13 envs/speech && ms run uv pip install --python envs/speech/bin/python kokoro-onnx soundfile parakeet-mlx && mkdir -p models/kokoro && ms run curl -fL -o models/kokoro/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx && ms run curl -fL -o models/kokoro/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin && ms run uv cache clean",
+      "verified": "2026-11-17",
+      "notes": "Kokoro-82M v1.0 (fp32 ONNX; 41 usable voices in American and British English, Spanish, French, Hindi, Italian and Brazilian Portuguese; the 13 Japanese and Chinese voices are refused). size_gb counts the shared envs/speech (0.64 GB, also used by parakeet-asr, which does not count it again) plus models/kokoro (0.33 GB). The phonemiser (GPL-3.0) and espeak-ng it bundles run locally only; see the evidence file. The last install step only reclaims the wheel cache."
+    },
+    {
+      "id": "parakeet-asr",
+      "kind": "speech",
+      "status": "installed",
+      "env": "envs/speech",
+      "license": "CC-BY-4.0",
+      "license_source": "docs/licenses/parakeet-asr.txt",
+      "size_gb": 0.43,
+      "invoke": "ms transcribe f.wav",
+      "install": "ms run uv pip install --python envs/speech/bin/python parakeet-mlx && ms run envs/speech/bin/hf download mlx-community/parakeet-tdt_ctc-110m config.json model.safetensors README.md --revision d62547387c356a1ab6bb3d85d98b2103f655282e",
+      "verified": "2026-11-17",
+      "notes": "Needs envs/speech from the kokoro-tts install steps first. size_gb is the model weights only (models/hf). CC-BY-4.0 requires attribution: credit NVIDIA parakeet-tdt_ctc-110m, converted to MLX by mlx-community (details in the evidence file). English only. The 110M model was chosen over mlx-community/parakeet-tdt-0.6b-v2 (2.30 GB, more accurate) to keep this install under its 3 GB limit; switching means a new hf download plus MODEL_ID and REVISION in tools/speech/transcribe.py."
     }
   ]
 }

@@ -8,6 +8,8 @@
 #   ms list [--md]    show manifest.json (--md prints a markdown table)
 #   ms run CMD...     run CMD with every cache pointed inside the toolkit
 #   ms sfx PRESET ... synthesize a UI sound effect (tools/sfx/synth.py in envs/sfx)
+#   ms tts TEXT ...   speak text with Kokoro (tools/speech/tts.py in envs/speech)
+#   ms transcribe F   transcribe audio with Parakeet (tools/speech/transcribe.py in envs/speech)
 #
 # To add a subcommand: add a branch to the case statement at the bottom and keep
 # the real work in lib/ (or a tool's own script run through `ms run`).
@@ -41,6 +43,9 @@ export UV_PYTHON_PREFERENCE="only-managed"
 export UV_PYTHON_INSTALL_BIN=0
 export PLAYWRIGHT_BROWSERS_PATH="$MS_ROOT/models/playwright"
 export npm_config_cache="$MS_ROOT/cache/npm"
+# onnxruntime (Kokoro) otherwise keeps a telemetry device id and queue under
+# ~/Library/Application Support/Microsoft, outside the toolkit.
+export ORT_DISABLE_TELEMETRY=1
 
 usage() {
   cat <<'EOF'
@@ -52,6 +57,10 @@ usage: ms <command> [args]
   run CMD...      run CMD with HF_HOME, TORCH_HOME, UV_CACHE_DIR, ... inside the toolkit
   sfx PRESET --out F.wav [--seed N] [--dur S]
                   synthesize a UI sound effect (ms sfx --help lists the presets)
+  tts TEXT --out F.wav [--voice am_michael] [--speed 1.0]
+                  speak text with a local Kokoro voice (ms tts --help explains the voice names)
+  transcribe FILE
+                  print the transcript of an audio or video file (local Parakeet model)
   help            show this message
 
 env: MS_BUDGET_GB (default 15), MS_MIN_FREE_GB (default 10)
@@ -88,6 +97,16 @@ case "$cmd" in
       exit 1
     fi
     exec "$sfx_python" "$MS_ROOT/tools/sfx/synth.py" "$@"
+    ;;
+  tts|transcribe)
+    # Both speech tools share envs/speech; each has its own manifest entry.
+    if [ "$cmd" = tts ]; then speech_id=kokoro-tts; speech_script=tts.py; else speech_id=parakeet-asr; speech_script=transcribe.py; fi
+    speech_python="$MS_ROOT/envs/speech/bin/python"
+    if [ ! -x "$speech_python" ]; then
+      echo "ms: the speech environment is not installed (envs/speech); run its install steps from manifest.json (id $speech_id)" >&2
+      exit 1
+    fi
+    exec "$speech_python" "$MS_ROOT/tools/speech/$speech_script" "$@"
     ;;
   help|-h|--help) usage ;;
   "") usage >&2; exit 2 ;;
