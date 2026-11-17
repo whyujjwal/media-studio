@@ -1,0 +1,5 @@
+.superpowers/
+envs/
+models/
+cache/
+node_modules/
