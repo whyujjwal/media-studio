@@ -300,6 +300,42 @@ assert_rc "ms list --md on an empty manifest exits 0" 0
 run "$TKI/bin/ms" list --bogus
 assert_rc "ms list rejects unknown options with exit 2" 2
 
+# ---------------------------------------------------------------- sfx
+# The committed manifest registers the synth with its licence evidence.
+run node -e '
+  const t = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).tools.find((x) => x.id === "sfx-synth");
+  const ok = t && t.kind === "sfx" && t.status === "installed" && t.env === "envs/sfx" &&
+    t.license_source === "own" && typeof t.size_gb === "number" && t.size_gb > 0 &&
+    t.verified === "2026-11-17" && /^ms sfx /.test(t.invoke) && /uv venv/.test(t.install);
+  process.exit(ok ? 0 : 1)' "$ROOT/manifest.json"
+assert_rc "manifest.json registers sfx-synth (installed, own licence, measured size)" 0
+
+# A toolkit without its envs/sfx says so instead of failing obscurely.
+run "$TK/bin/ms" sfx tick --out "$TMP/none.wav"
+assert_rc "ms sfx without envs/sfx exits 1" 1
+assert_err_matches "ms sfx without envs/sfx names the missing environment" 'envs/sfx'
+
+run "$MS" help
+assert_out_matches "ms help lists sfx" '^  sfx '
+
+# The remaining checks need the real environment (envs/ is git-ignored).
+if [ -x "$ROOT/envs/sfx/bin/python" ]; then
+  run "$MS" sfx tick --out "$TMP/tick.wav"
+  assert_rc "ms sfx tick writes a file" 0
+  if [ -s "$TMP/tick.wav" ] && [ "$(head -c4 "$TMP/tick.wav")" = RIFF ]; then ok "ms sfx tick output is a WAV file"
+  else bad "ms sfx tick output is a WAV file" "missing, empty or not RIFF: $TMP/tick.wav"; fi
+
+  run bash -c "cd '$TMP/elsewhere' && '$MS' sfx pop --out rel.wav --seed 3 --dur 0.2"
+  assert_rc "ms sfx works from another directory with a relative --out" 0
+  if [ -s "$TMP/elsewhere/rel.wav" ]; then ok "ms sfx writes a relative --out into the caller's cwd"
+  else bad "ms sfx writes a relative --out into the caller's cwd" "missing: $TMP/elsewhere/rel.wav"; fi
+
+  run "$MS" sfx kazoo --out "$TMP/kazoo.wav"
+  assert_rc "ms sfx rejects an unknown preset with exit 2" 2
+else
+  echo "skip ms sfx end-to-end checks: $ROOT/envs/sfx is not installed"
+fi
+
 # ---------------------------------------------------------------- dispatcher
 run "$MS" bogus
 assert_rc "unknown subcommand exits 2" 2

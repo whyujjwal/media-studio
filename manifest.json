@@ -1,3 +1,16 @@
 {
-  "tools": []
+  "tools": [
+    {
+      "id": "sfx-synth",
+      "kind": "sfx",
+      "status": "installed",
+      "env": "envs/sfx",
+      "license": "own-code (MIT)",
+      "license_source": "own",
+      "size_gb": 0.04,
+      "invoke": "ms sfx <preset> --out f.wav [--seed N] [--dur S]",
+      "install": "ms run uv venv envs/sfx && ms run uv pip install --python envs/sfx/bin/python numpy pytest",
+      "verified": "2026-11-17"
+    }
+  ]
 }

@@ -7,6 +7,7 @@
 #   ms size           GB used by envs/ models/ cache/
 #   ms list [--md]    show manifest.json (--md prints a markdown table)
 #   ms run CMD...     run CMD with every cache pointed inside the toolkit
+#   ms sfx PRESET ... synthesize a UI sound effect (tools/sfx/synth.py in envs/sfx)
 #
 # To add a subcommand: add a branch to the case statement at the bottom and keep
 # the real work in lib/ (or a tool's own script run through `ms run`).
@@ -43,6 +44,8 @@ usage: ms <command> [args]
   size            print GB used by envs/ models/ cache/
   list [--md]     list tools in manifest.json (--md: markdown table)
   run CMD...      run CMD with HF_HOME, TORCH_HOME, UV_CACHE_DIR, ... inside the toolkit
+  sfx PRESET --out F.wav [--seed N] [--dur S]
+                  synthesize a UI sound effect (ms sfx --help lists the presets)
   help            show this message
 
 env: MS_BUDGET_GB (default 15), MS_MIN_FREE_GB (default 10)
@@ -71,6 +74,14 @@ case "$cmd" in
       exit 2
     fi
     exec "$@"
+    ;;
+  sfx)
+    sfx_python="$MS_ROOT/envs/sfx/bin/python"
+    if [ ! -x "$sfx_python" ]; then
+      echo "ms: the sfx environment is not installed (envs/sfx); run its install steps from manifest.json (id sfx-synth)" >&2
+      exit 1
+    fi
+    exec "$sfx_python" "$MS_ROOT/tools/sfx/synth.py" "$@"
     ;;
   help|-h|--help) usage ;;
   "") usage >&2; exit 2 ;;
