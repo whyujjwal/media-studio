@@ -7,7 +7,7 @@
 # MS_ROOT from its own path, so the copy is a fully isolated toolkit root.
 set -uo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)" || { echo "FAIL cannot resolve the repo root"; exit 1; }
 MS="$ROOT/bin/ms"
 
 if [ ! -x "$MS" ]; then
@@ -15,9 +15,32 @@ if [ ! -x "$MS" ]; then
   exit 1
 fi
 
-# Physical path (macOS mktemp returns /var/..., ms reports /private/var/...).
-TMP="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/ms-test.XXXXXX")" && pwd -P)"
-trap 'rm -rf "$TMP"' EXIT
+# The only rm in this script is the cleanup below, and it only ever deletes the
+# directory this script created: it refuses an empty or relative path, anything
+# not named ms-test.*, "/", the repo root and the current directory. So a failed
+# or odd TMP can never take the repo (or the caller's cwd) with it.
+TMP=""
+cleanup() {
+  case "$TMP" in /*) ;; *) return 0 ;; esac
+  case "${TMP##*/}" in ms-test.?*) ;; *) return 0 ;; esac
+  [ -d "$TMP" ] || return 0
+  [ "$TMP" != "/" ] && [ "$TMP" != "$ROOT" ] && [ "$TMP" != "$(pwd -P)" ] || return 0
+  rm -rf -- "$TMP"
+}
+trap cleanup EXIT
+
+# Create the scratch directory, and stop if that fails (an unwritable or missing
+# TMPDIR must not leave TMP pointing anywhere real). Then take the physical path:
+# macOS mktemp returns /var/..., ms reports /private/var/....
+tmp_raw="$(mktemp -d "${TMPDIR:-/tmp}/ms-test.XXXXXX")" || {
+  echo "FAIL cannot create a temp directory under ${TMPDIR:-/tmp}"
+  exit 1
+}
+TMP="$(cd "$tmp_raw" && pwd -P)" || {
+  rmdir "$tmp_raw" 2>/dev/null
+  echo "FAIL cannot enter temp directory $tmp_raw"
+  exit 1
+}
 
 passed=0
 failed=0
@@ -75,6 +98,23 @@ tool() {
   echo "$j}"
 }
 manifest() { echo "{\"tools\":[$(IFS=,; echo "$*")]}"; }
+
+# ---------------------------------------------------------------- test-script safety
+# With an unusable TMPDIR this script must stop with exit 1 and delete nothing,
+# above all not its own cwd. It is run from a scratch directory holding a
+# sentinel file, never from the repo. MS_TEST_NESTED stops any recursion.
+if [ -z "${MS_TEST_NESTED:-}" ]; then
+  for shell in bash /bin/bash; do
+    command -v "$shell" >/dev/null 2>&1 || continue
+    d="$TMP/guard-${shell##*/}"
+    mkdir -p "$d"; echo keep > "$d/sentinel"
+    run bash -c "cd '$d' && MS_TEST_NESTED=1 TMPDIR=/nonexistent/ms-test '$shell' '$ROOT/tests/test_ms.sh'"
+    assert_rc "[$shell] unusable TMPDIR makes the test script exit 1" 1
+    assert_out_matches "[$shell] unusable TMPDIR is reported" '^FAIL cannot create a temp directory'
+    if [ -d "$d" ] && [ -f "$d/sentinel" ]; then ok "[$shell] unusable TMPDIR deletes nothing (cwd and sentinel survive)"
+    else bad "[$shell] unusable TMPDIR deletes nothing (cwd and sentinel survive)" "cwd or sentinel is gone: $d"; fi
+  done
+fi
 
 # ---------------------------------------------------------------- (a) fresh skeleton
 TK="$(mk_toolkit fresh)"
