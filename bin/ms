@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# ms: media-studio entry point. Invoke it by absolute path; nothing here edits
+# shell rc files or PATH, and the cache variables below exist only inside this
+# process and the commands it runs.
+#
+#   ms doctor         check node/uv/ffmpeg, free disk, toolkit budget, licences
+#   ms size           GB used by envs/ models/ cache/
+#   ms list [--md]    show manifest.json (--md prints a markdown table)
+#   ms run CMD...     run CMD with every cache pointed inside the toolkit
+#
+# To add a subcommand: add a branch to the case statement at the bottom and keep
+# the real work in lib/ (or a tool's own script run through `ms run`).
+set -euo pipefail
+
+# MS_ROOT is the directory above bin/, resolved from this file's own location
+# (following symlinks) so it is the same whatever the caller's cwd is.
+src="${BASH_SOURCE[0]}"
+while [ -L "$src" ]; do
+  dir="$(cd -P "$(dirname "$src")" && pwd)"
+  src="$(readlink "$src")"
+  case "$src" in /*) ;; *) src="$dir/$src" ;; esac
+done
+MS_ROOT="$(cd -P "$(dirname "$src")/.." && pwd)"
+
+# Limits (GB). Overridable per invocation: MS_MIN_FREE_GB=20 ms doctor
+export MS_ROOT
+export MS_BUDGET_GB="${MS_BUDGET_GB:-15}"
+export MS_MIN_FREE_GB="${MS_MIN_FREE_GB:-10}"
+
+# Keep every download and cache inside the toolkit.
+export HF_HOME="$MS_ROOT/models/hf"
+export TORCH_HOME="$MS_ROOT/models/torch"
+export UV_CACHE_DIR="$MS_ROOT/cache/uv"
+export UV_PYTHON_INSTALL_DIR="$MS_ROOT/cache/python"
+export PLAYWRIGHT_BROWSERS_PATH="$MS_ROOT/models/playwright"
+export npm_config_cache="$MS_ROOT/cache/npm"
+
+usage() {
+  cat <<'EOF'
+usage: ms <command> [args]
+
+  doctor          check node, uv, ffmpeg, free disk, toolkit budget and licences
+  size            print GB used by envs/ models/ cache/
+  list [--md]     list tools in manifest.json (--md: markdown table)
+  run CMD...      run CMD with HF_HOME, TORCH_HOME, UV_CACHE_DIR, ... inside the toolkit
+  help            show this message
+
+env: MS_BUDGET_GB (default 15), MS_MIN_FREE_GB (default 10)
+EOF
+}
+
+# Run lib/doctor.mjs <mode> [args]. doctor reports a missing node as a failed
+# check instead of a bare "command not found".
+doctor_mjs() {
+  if ! command -v node >/dev/null 2>&1; then
+    if [ "$1" = doctor ]; then echo "fail node"; fi
+    echo "ms: node not found on PATH (node >= 22 is required)" >&2
+    exit 1
+  fi
+  exec node "$MS_ROOT/lib/doctor.mjs" "$@"
+}
+
+cmd="${1:-}"
+if [ $# -gt 0 ]; then shift; fi
+
+case "$cmd" in
+  doctor|size|list) doctor_mjs "$cmd" "$@" ;;
+  run)
+    if [ $# -eq 0 ]; then
+      echo "ms: run needs a command, e.g. ms run env" >&2
+      exit 2
+    fi
+    exec "$@"
+    ;;
+  help|-h|--help) usage ;;
+  "") usage >&2; exit 2 ;;
+  *) echo "ms: unknown command: $cmd" >&2; usage >&2; exit 2 ;;
+esac
