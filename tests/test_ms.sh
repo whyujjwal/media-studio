@@ -177,8 +177,10 @@ nc_check() { # LICENSE EXPECT(pass|fail)
   fi
 }
 ncn=0
-for l in "Apache-2.0 licence" "MIT" "Apache-2.0" "BSD-3-Clause" "ISC licence since 2020" "ENCODEC-compatible MIT"; do nc_check "$l" pass; done
-for l in "CC-BY-NC-4.0" "CC BY-NC-SA 4.0" "NC" "Non-Commercial" "non-commercial research" "NonCommercial"; do nc_check "$l" fail; done
+for l in "Apache-2.0 licence" "MIT" "Apache-2.0" "BSD-3-Clause" "ISC licence since 2020" "ENCODEC-compatible MIT" \
+         "Apache License 2.0" "CC0-1.0" "since 2024 licence"; do nc_check "$l" pass; done
+for l in "CC-BY-NC-4.0" "CC BY-NC-SA 4.0" "NC" "Non-Commercial" "non-commercial research" "NonCommercial" \
+         "Non Commercial" "non_commercial" "Creative Commons Attribution-NonCommercial"; do nc_check "$l" fail; done
 
 # ---------------------------------------------------------------- manifest shape
 TKM="$(mk_toolkit badjson 'not json')"
