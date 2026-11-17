@@ -60,7 +60,7 @@ run() {
 
 # keep_cache_env  -> reduce `out` (an `env` dump) to just the variables ms sets
 keep_cache_env() {
-  out="$(printf '%s\n' "$out" | grep -E '^(HF_HOME|TORCH_HOME|UV_CACHE_DIR|UV_PYTHON_INSTALL_DIR|PLAYWRIGHT_BROWSERS_PATH|npm_config_cache)=')"
+  out="$(printf '%s\n' "$out" | grep -E '^(HF_HOME|TORCH_HOME|UV_CACHE_DIR|UV_PYTHON_INSTALL_DIR|UV_PYTHON_INSTALL_BIN|UV_PYTHON_PREFERENCE|PLAYWRIGHT_BROWSERS_PATH|npm_config_cache)=')"
 }
 
 assert_rc() { # NAME WANT
@@ -267,11 +267,18 @@ assert_line "(f) UV_CACHE_DIR under the toolkit" "UV_CACHE_DIR=$ROOT/cache/uv"
 assert_line "(f) PLAYWRIGHT_BROWSERS_PATH under the toolkit" "PLAYWRIGHT_BROWSERS_PATH=$ROOT/models/playwright"
 assert_line "(f) UV_PYTHON_INSTALL_DIR under the toolkit" "UV_PYTHON_INSTALL_DIR=$ROOT/cache/python"
 assert_line "(f) npm_config_cache under the toolkit" "npm_config_cache=$ROOT/cache/npm"
+assert_line "(f) uv only uses its own managed Python" "UV_PYTHON_PREFERENCE=only-managed"
+assert_line "(f) uv python install writes no python3.x shim into ~/.local/bin" "UV_PYTHON_INSTALL_BIN=0"
 
 run env HF_HOME=/elsewhere "$MS" run env
 keep_cache_env
 assert_line "a pre-set HF_HOME is overridden for children" "HF_HOME=$ROOT/models/hf"
 assert_no_line "a pre-set HF_HOME does not survive" "HF_HOME=/elsewhere"
+
+run env UV_PYTHON_PREFERENCE=system "$MS" run env
+keep_cache_env
+assert_line "a pre-set UV_PYTHON_PREFERENCE is overridden for children" "UV_PYTHON_PREFERENCE=only-managed"
+assert_no_line "a pre-set UV_PYTHON_PREFERENCE does not survive" "UV_PYTHON_PREFERENCE=system"
 
 run "$MS" run sh -c 'exit 7'
 assert_rc "ms run passes the child's exit status through" 7
@@ -332,8 +339,20 @@ if [ -x "$ROOT/envs/sfx/bin/python" ]; then
 
   run "$MS" sfx kazoo --out "$TMP/kazoo.wav"
   assert_rc "ms sfx rejects an unknown preset with exit 2" 2
+
+  # The toolkit owns its Python: the venv's interpreter must resolve to a
+  # uv-managed Python under cache/python, never to a system or conda one.
+  real_py="$(node -e 'console.log(require("fs").realpathSync(process.argv[1]))' "$ROOT/envs/sfx/bin/python" 2>/dev/null)"
+  real_pydir="$(node -e 'console.log(require("fs").realpathSync(process.argv[1]))' "$ROOT/cache/python" 2>/dev/null)"
+  # (an empty real_pydir must fail, not turn the pattern into "/?*")
+  if [ -n "$real_pydir" ] && [ -n "$real_py" ] && [ "${real_py#"$real_pydir"/}" != "$real_py" ]; then
+    ok "envs/sfx python is a managed Python under cache/python"
+  else
+    bad "envs/sfx python is a managed Python under cache/python" \
+      "envs/sfx/bin/python resolves to: ${real_py:-<unresolvable>}" "cache/python resolves to: ${real_pydir:-<missing>}"
+  fi
 else
-  echo "skip ms sfx end-to-end checks: $ROOT/envs/sfx is not installed"
+  echo "skip ms sfx end-to-end and managed-Python checks: $ROOT/envs/sfx is not installed"
 fi
 
 # ---------------------------------------------------------------- dispatcher

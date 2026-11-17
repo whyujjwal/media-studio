@@ -33,6 +33,12 @@ export HF_HOME="$MS_ROOT/models/hf"
 export TORCH_HOME="$MS_ROOT/models/torch"
 export UV_CACHE_DIR="$MS_ROOT/cache/uv"
 export UV_PYTHON_INSTALL_DIR="$MS_ROOT/cache/python"
+# The toolkit owns its Python: uv may only use the managed interpreters it
+# installs into cache/python, never a system, Homebrew or conda one.
+export UV_PYTHON_PREFERENCE="only-managed"
+# `uv python install` would also drop a python3.x shim into ~/.local/bin, which
+# is outside the toolkit and on PATH; the toolkit never needs it.
+export UV_PYTHON_INSTALL_BIN=0
 export PLAYWRIGHT_BROWSERS_PATH="$MS_ROOT/models/playwright"
 export npm_config_cache="$MS_ROOT/cache/npm"
 
