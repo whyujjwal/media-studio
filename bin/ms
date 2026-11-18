@@ -121,6 +121,7 @@ usage: ms music gen --prompt TEXT --dur S --out F.wav [--seed N] [--bpm N]
 
   gen    generate an instrumental music clip with a local ACE-Step 1.5 model
          (ms music gen --help lists every option)
+         Peak memory 45-67 GB: run alone on an idle machine, never next to a render or another model.
 EOF
     }
     case "${1:-}" in

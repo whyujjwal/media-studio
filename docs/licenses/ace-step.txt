@@ -35,7 +35,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
------ EXCERPT 2: model card, https://huggingface.co/ACE-Step/Ace-Step1.5 (README.md at revision 19671f40, lines 1-8, 21-30 and 42-45; the LM card at revision 148d8ea0 has the same text and license: mit) -----
+----- EXCERPT 2: model card, https://huggingface.co/ACE-Step/Ace-Step1.5 (README.md at revision 19671f40, lines 1-8 and 25-37, verbatim; nothing elided; the LM card at revision 148d8ea0 has the same text and license: mit) -----
 ---
 library_name: transformers
 license: mit
@@ -44,10 +44,7 @@ tags:
 - audio
 - music
 - text2music
-...
-
-
-![image](https://cdn-uploads.huggingface.co/production/uploads/62dfaf90c42558bcbd0a4f6f/b84r7t0viIw7rKSr_ja9_.png)
+---
 
 ## Model Details
 
@@ -55,11 +52,13 @@ tags:
 
 ### Key Features
 
-...
-
-🔮 Beyond standard synthesis, ACE-Step v1.5 unifies precise stylistic control with versatile editing capabilities—such as cover generation, repainting, and vocal-to-BGM conversion—while maintaining strict adherence to prompts across 50+ languages. This paves the way for powerful tools that seamlessly integrate into the creative workflows of music artists, producers, and content creators. 🎸
-
-- **Developed by:** [ACE-STEP]
+*   **💰 Commercial-Ready:** Unlike many models trained on ambiguous datasets, ACE-Step v1.5 is designed for creators. You can strictly use the generated music for **commercial purposes**.
+*   **📚 Safe & Robust Training Data:** The model is trained on a massive, legally compliant dataset consisting of:
+    *   **Licensed Data:** Professionally licensed music tracks.
+    *   **Royalty-Free / No-Copyright Data:** A vast collection of public domain and royalty-free music.
+    *   **Synthetic Data:** High-quality audio generated via advanced MIDI-to-Audio conversion.
+*   **⚡ Extreme Speed:** Generates a full song in under 2 seconds on an A100 and under 10 seconds on an RTX 3090.
+*   **🖥️ Consumer Hardware Friendly:** Runs locally with less than 4GB of VRAM.
 
 ----- EXCERPT 3: https://github.com/ace-step/ACE-Step-1.5#-license--disclaimer (README at commit ca1e85fe) -----
 ## 📜 License & Disclaimer
@@ -67,6 +66,11 @@ tags:
 This project is licensed under [MIT](./LICENSE)
 
 ACE-Step enables original music generation across diverse genres, with applications in creative production, education, and entertainment. While designed to support positive and artistic use cases, we acknowledge potential risks such as unintentional copyright infringement due to stylistic similarity, inappropriate blending of cultural elements, and misuse for generating harmful content. To ensure responsible use, we encourage users to verify the originality of generated works, clearly disclose AI involvement, and obtain appropriate permissions when adapting protected styles or materials. By using ACE-Step, you agree to uphold these principles and respect artistic integrity, cultural diversity, and legal compliance. The authors are not responsible for any misuse of the model, including but not limited to copyright violations, cultural insensitivity, or the generation of harmful content.
+
+----- API FACTS (fetched 2026-11-18) -----
+https://huggingface.co/api/models/ACE-Step/Ace-Step1.5 -> gated: false, license: mit (as returned; the JSON has no top-level "license" key, the value comes from cardData.license, and the tags list contains "license:mit")
+https://api.github.com/repos/ace-step/ACE-Step-1.5 -> license.spdx_id: MIT (as returned)
+VAE provenance: the evidence only says the VAE is supplied by ACE-Step1.5; vae/config.json is AutoencoderOobleck pointing at ACE checkpoints; not independently verified.
 
 FILES: (sha256, size in bytes, source URL; every file downloaded into models/hf for this tool, each verified against Hugging Face's own LFS digest, or its size where Hugging Face lists no digest; tools/music/models.sha256 holds the same hashes for `shasum -c`)
 c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680         707  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/Qwen3-Embedding-0.6B/added_tokens.json

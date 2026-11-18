@@ -8,6 +8,8 @@
 # round trip. It makes a 20 s clip (about a minute or two on an M1 Max) and
 # gates it: right length, audible, not clipped, no gaps, no DC offset, finished
 # in under 10 minutes, with the network switched off and nothing left behind.
+#
+# Peak memory 45-67 GB: run alone on an idle machine, never next to a render or another model.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)" || { echo "FAIL cannot resolve the repo root"; exit 1; }

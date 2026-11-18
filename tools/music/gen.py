@@ -19,6 +19,9 @@ and prompt are meant to give the same music, but the language model's sampling
 is not guaranteed bit-exact across runs, so keep the file you like instead of
 relying on regenerating it.
 
+Peak memory 45-67 GB: run alone on an idle machine, never next to a render or
+another model.
+
 The models are read from the toolkit's own Hugging Face cache (models/hf) at the
 exact revisions listed in docs/licenses/ace-step.txt, and nothing is fetched at
 use time: HF_HUB_OFFLINE is set before any import and every file is looked up
@@ -40,6 +43,7 @@ os.environ["TRANSFORMERS_OFFLINE"] = "1"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 import argparse
+import fcntl
 import gc
 import random
 import re
@@ -59,6 +63,7 @@ MAX_GAP = 0.5  # seconds of quiet in a row that make a clip unusable
 PEAK = 0.8913  # -1 dBFS
 BPM_IN_PROMPT = re.compile(r"\b(\d{2,3})\s*bpm\b", re.IGNORECASE)
 LINK_ABOVE = 1_000_000  # files at least this big are symlinked into the run's checkpoint dir, smaller ones copied
+LOCK_FD = None  # cache/music.lock, held for the whole run: only one ms music gen at a time
 
 # Each repo is pinned to one revision; the files are the ones listed (with sha256) in
 # docs/licenses/ace-step.txt and nothing else. Subfolder names are what upstream expects.
@@ -148,8 +153,31 @@ def assemble_checkpoints(target: Path) -> None:
                 shutil.copyfile(cached, dest / name)
 
 
+def lock_alone(cache: Path) -> None:
+    """Take cache/music.lock for the life of the process: one run at a time, whatever the caller does."""
+    global LOCK_FD
+    try:
+        cache.mkdir(parents=True, exist_ok=True)
+        LOCK_FD = os.open(cache / "music.lock", os.O_RDWR | os.O_CREAT, 0o644)
+        fcntl.flock(LOCK_FD, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        fail("another ms music gen is running; it needs up to 45-67 GB of memory, run it alone")
+    except OSError as e:
+        fail(f"cannot lock {cache / 'music.lock'}: {e.strerror or e}")
+    # The fd stays open (and the lock held) until the process exits; never closed here.
+    try:
+        load = os.getloadavg()[0]
+        cpus = os.cpu_count() or 1
+        if load > cpus:
+            print(f"ms music: warning: load average {load:.1f} is above the {cpus} CPUs; "
+                  "the run will be slower and may be starved of memory", file=sys.stderr)
+    except OSError:
+        pass  # getloadavg is unavailable on some platforms; the lock is what matters
+
+
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="ms music gen", description="Generate an instrumental music clip with a local ACE-Step 1.5 model.")
+    ap = argparse.ArgumentParser(prog="ms music gen", description="Generate an instrumental music clip with a local ACE-Step 1.5 model. "
+                                   "Peak memory 45-67 GB: run alone on an idle machine, never next to a render or another model.")
     ap.add_argument("--prompt", required=True, help="what the music should sound like (genre, mood, instruments, bpm, how it develops)")
     ap.add_argument("--dur", required=True, type=duration, help=f"length in seconds, {MIN_DUR:g} to {MAX_DUR:g}")
     ap.add_argument("--out", required=True, help="the WAV file to write (missing folders are created)")
@@ -175,6 +203,9 @@ def main(argv=None) -> int:
             tempo = int(found.group(1))
 
     out = Path(args.out)
+    # One run at a time: the lock is taken before any model is touched and held until exit.
+    cache = ROOT / "cache"
+    lock_alone(cache)
     try:
         out.parent.mkdir(parents=True, exist_ok=True)
         if out.is_dir():
@@ -206,7 +237,6 @@ def main(argv=None) -> int:
         logger.add(sys.stderr, level="ERROR")
 
     # Throwaway working area inside the toolkit, removed whatever happens.
-    cache = ROOT / "cache"
     try:
         cache.mkdir(exist_ok=True)
         work = Path(tempfile.mkdtemp(prefix="music-run-", dir=cache))
@@ -226,7 +256,7 @@ def main(argv=None) -> int:
         import acestep.model_downloader as downloader
         downloader.MAIN_MODEL_COMPONENTS[:] = [DIT, "vae", "Qwen3-Embedding-0.6B"]
 
-        print("ms music: loading the models (7 GB; the first load after a quiet spell reads them from disk)", file=sys.stderr)
+        print("ms music: loading the models (peak memory 45-67 GB; run alone on an idle machine)", file=sys.stderr)
         started = time.time()
         dit = AceStepHandler()
         status, ok = dit.initialize_service(project_root=str(work), config_path=DIT, device="auto", offload_to_cpu=False)
