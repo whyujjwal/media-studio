@@ -10,6 +10,7 @@
 #   ms sfx PRESET ... synthesize a UI sound effect (tools/sfx/synth.py in envs/sfx)
 #   ms tts TEXT ...   speak text with Kokoro (tools/speech/tts.py in envs/speech)
 #   ms transcribe F   transcribe audio with Parakeet (tools/speech/transcribe.py in envs/speech)
+#   ms music gen ...  generate an instrumental clip with ACE-Step 1.5 (tools/music/gen.py in envs/music)
 #
 # To add a subcommand: add a branch to the case statement at the bottom and keep
 # the real work in lib/ (or a tool's own script run through `ms run`).
@@ -46,6 +47,9 @@ export npm_config_cache="$MS_ROOT/cache/npm"
 # onnxruntime (Kokoro) otherwise keeps a telemetry device id and queue under
 # ~/Library/Application Support/Microsoft, outside the toolkit.
 export ORT_DISABLE_TELEMETRY=1
+# ACE-Step's handler keeps a .cache/acestep/ folder under this root, and under the current
+# directory when it is unset, which dropped a stray .cache/ into whatever folder it ran from.
+export ACESTEP_PROJECT_ROOT="$MS_ROOT/cache/acestep"
 
 usage() {
   cat <<'EOF'
@@ -61,6 +65,8 @@ usage: ms <command> [args]
                   speak text with a local Kokoro voice (ms tts --help explains the voice names)
   transcribe FILE
                   print the transcript of an audio or video file (local Parakeet model)
+  music gen --prompt TEXT --dur S --out F.wav [--seed N] [--bpm N]
+                  generate an instrumental music clip with a local ACE-Step 1.5 model (ms music gen --help)
   help            show this message
 
 env: MS_BUDGET_GB (default 15), MS_MIN_FREE_GB (default 10)
@@ -107,6 +113,28 @@ case "$cmd" in
       exit 1
     fi
     exec "$speech_python" "$MS_ROOT/tools/speech/$speech_script" "$@"
+    ;;
+  music)
+    music_usage() {
+      cat <<'EOF'
+usage: ms music gen --prompt TEXT --dur S --out F.wav [--seed N] [--bpm N]
+
+  gen    generate an instrumental music clip with a local ACE-Step 1.5 model
+         (ms music gen --help lists every option)
+EOF
+    }
+    case "${1:-}" in
+      "") music_usage >&2; exit 2 ;;
+      -h|--help|help) music_usage; exit 0 ;;
+      gen) shift ;;
+      *) echo "ms: unknown music command: $1" >&2; music_usage >&2; exit 2 ;;
+    esac
+    music_python="$MS_ROOT/envs/music/bin/python"
+    if [ ! -x "$music_python" ]; then
+      echo "ms: the music environment is not installed (envs/music); run its install steps from manifest.json (id ace-step)" >&2
+      exit 1
+    fi
+    exec "$music_python" "$MS_ROOT/tools/music/gen.py" "$@"
     ;;
   help|-h|--help) usage ;;
   "") usage >&2; exit 2 ;;

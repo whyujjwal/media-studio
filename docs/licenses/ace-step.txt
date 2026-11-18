@@ -1,0 +1,99 @@
+SOURCE: https://huggingface.co/ACE-Step/Ace-Step1.5
+TOOL: ace-step (ms music gen), evidence saved 2026-11-17
+LICENSE: MIT for the ACE-Step 1.5 code (https://github.com/ace-step/ACE-Step-1.5, LICENSE file and GitHub API spdx_id MIT) and MIT for the weights (Hugging Face model cards of ACE-Step/Ace-Step1.5 and ACE-Step/acestep-5Hz-lm-0.6B: license: mit, API gated=false, no token needed). Nothing non-commercial is installed.
+VERDICT: usable for a public promo. MIT permits use, copying, modification and commercial use. The model card states: "You can strictly use the generated music for commercial purposes", and describes the training data as professionally licensed tracks, royalty-free / public-domain music and synthetic MIDI-to-audio data. That data statement is the authors' own and was not independently verified here. The upstream README asks users to verify the originality of generated works, disclose AI involvement and obtain permissions when adapting protected styles (excerpt 3); it is a request attached to the MIT grant, not an extra licence term, and the film's credits line should say the music is AI-generated (ACE-Step 1.5, MIT).
+NOT CHOSEN: MusicGen and MAGNeT weights (CC-BY-NC) and Stable Audio Open (gated, revenue-limited licence) are disqualified; ACE-Step 1.5 was the first candidate evaluated and cleared the gate, so no other generator was installed.
+
+GATE RESULT: passed (licence MIT for code and weights, ungated; download 7.71 GB = 7.18 GiB against a 10 GB limit; toolkit total within the 15 GB budget; speed and quality measurements are in the manifest notes).
+
+LINEAGE AND PINS
+- Code: https://github.com/ace-step/ACE-Step-1.5 at commit ca1e85fe9430179831e6bc6be790c332190a3866 (main as of 2026-08-29, newer than the v0.1.8 release of 2026-05-18, which was not used). LICENSE at that commit has sha256 05a6bce42a62636d2cfb24139cc008b6b899754e244175814bb5dd2f4a485357 (excerpt 1). pyproject.toml there says requires-python >=3.11,<3.13, so envs/music uses Python 3.12.13, not 3.13.
+- Weights: ACE-Step/Ace-Step1.5 at revision 19671f406d603126926c1b7e2adc169acbcade22 supplies the DiT acestep-v15-turbo (2B, 8 steps), the VAE and the Qwen3-Embedding-0.6B text encoder (a copy of Qwen/Qwen3-Embedding-0.6B, Apache-2.0 on its own card). ACE-Step/acestep-5Hz-lm-0.6B at revision 148d8ea0225bdab342ee1ae3a354275ccd60ca80 supplies the 5 Hz language model (pretrained from Qwen/Qwen3-0.6B, Apache-2.0; ACE-Step's card says MIT).
+- Not downloaded: the 1.7B language model and the 4B one (the full Ace-Step1.5 bundle is 10.09 GB), the base, sft and XL DiTs.
+- Python dependencies (130 packages, pinned in tools/music/requirements.lock) are mostly MIT, Apache-2.0 and BSD. One is LGPL-3.0: frozendict 2.5.1, imported at run time on this machine only and never distributed. A scan of the package metadata found nothing non-commercial, AGPL or GPL; the one other hit was a false positive (scipy, BSD-3-Clause).
+
+----- EXCERPT 1: LICENSE of the code, https://github.com/ace-step/ACE-Step-1.5/blob/ca1e85fe9430179831e6bc6be790c332190a3866/LICENSE (complete) -----
+MIT License
+
+Copyright (c) 2026 ACEStep
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----- EXCERPT 2: model card, https://huggingface.co/ACE-Step/Ace-Step1.5 (README.md at revision 19671f40, lines 1-8, 21-30 and 42-45; the LM card at revision 148d8ea0 has the same text and license: mit) -----
+---
+library_name: transformers
+license: mit
+pipeline_tag: text-to-audio
+tags:
+- audio
+- music
+- text2music
+...
+
+
+![image](https://cdn-uploads.huggingface.co/production/uploads/62dfaf90c42558bcbd0a4f6f/b84r7t0viIw7rKSr_ja9_.png)
+
+## Model Details
+
+🚀 **ACE-Step v1.5** is a highly efficient open-source music foundation model designed to bring commercial-grade music generation to consumer hardware. 
+
+### Key Features
+
+...
+
+🔮 Beyond standard synthesis, ACE-Step v1.5 unifies precise stylistic control with versatile editing capabilities—such as cover generation, repainting, and vocal-to-BGM conversion—while maintaining strict adherence to prompts across 50+ languages. This paves the way for powerful tools that seamlessly integrate into the creative workflows of music artists, producers, and content creators. 🎸
+
+- **Developed by:** [ACE-STEP]
+
+----- EXCERPT 3: https://github.com/ace-step/ACE-Step-1.5#-license--disclaimer (README at commit ca1e85fe) -----
+## 📜 License & Disclaimer
+
+This project is licensed under [MIT](./LICENSE)
+
+ACE-Step enables original music generation across diverse genres, with applications in creative production, education, and entertainment. While designed to support positive and artistic use cases, we acknowledge potential risks such as unintentional copyright infringement due to stylistic similarity, inappropriate blending of cultural elements, and misuse for generating harmful content. To ensure responsible use, we encourage users to verify the originality of generated works, clearly disclose AI involvement, and obtain appropriate permissions when adapting protected styles or materials. By using ACE-Step, you agree to uphold these principles and respect artistic integrity, cultural diversity, and legal compliance. The authors are not responsible for any misuse of the model, including but not limited to copyright violations, cultural insensitivity, or the generation of harmful content.
+
+FILES: (sha256, size in bytes, source URL; every file downloaded into models/hf for this tool, each verified against Hugging Face's own LFS digest, or its size where Hugging Face lists no digest; tools/music/models.sha256 holds the same hashes for `shasum -c`)
+c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680         707  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/Qwen3-Embedding-0.6B/added_tokens.json
+87a2728cb8dc9fe424d624542f6060ec05a1d285ebbec578bb078900e33396b5        4116  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/Qwen3-Embedding-0.6B/chat_template.jinja
+bb23c1607cfe059a58d8f0196cf1cebb52082b1056b8e358a579da80a5759420        1359  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/Qwen3-Embedding-0.6B/config.json
+8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5     1671853  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/Qwen3-Embedding-0.6B/merges.txt
+0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd  1191586416  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/Qwen3-Embedding-0.6B/model.safetensors
+76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd         613  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/Qwen3-Embedding-0.6B/special_tokens_map.json
+def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a    11423705  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/Qwen3-Embedding-0.6B/tokenizer.json
+443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0        5404  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/Qwen3-Embedding-0.6B/tokenizer_config.json
+ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910     2776833  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/Qwen3-Embedding-0.6B/vocab.json
+69d69b89e313706b93b420b13aa6232259b207a1cd19b0b70358d166e8e451a0        5496  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/README.md
+74745ff704ea49164c3d2d1c99fc0670f3fc635a869f0aec2d1311e6a52d400a        1968  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/acestep-v15-turbo/config.json
+b89870c5c7a7ce060eb0bcdbb5ffc86b0b1a324ca325a26be552ea1b42496dc5       13130  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/acestep-v15-turbo/configuration_acestep_v15.py
+3f6e0797fad420a39bd33979eb6e840e30989e34a3794e843d23b60ec6e422d7  4787825604  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/acestep-v15-turbo/model.safetensors
+c1ab0dd547124fee7ada449b2b86eae8201dc7d15889932643bbb67e3c982444       96036  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/acestep-v15-turbo/modeling_acestep_v15_turbo.py
+a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b     3841215  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/acestep-v15-turbo/silence_latent.pt
+74745ff704ea49164c3d2d1c99fc0670f3fc635a869f0aec2d1311e6a52d400a        1968  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/config.json
+14e019904df567f26df750317a70e2bd08f9f8f3c40ff4a24c97d1cd3f20ccd2         425  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/vae/config.json
+da17edb604c40deaf09e9b24974e590d1ca83a374070e5d0884cfa4bed9a99b0   337431388  https://huggingface.co/ACE-Step/Ace-Step1.5/resolve/19671f406d603126926c1b7e2adc169acbcade22/vae/diffusion_pytorch_model.safetensors
+ed42093e8f7903f23bd45ea56bea8f484c8aee47820ae8880d6da752681a1da7        5498  https://huggingface.co/ACE-Step/acestep-5Hz-lm-0.6B/resolve/148d8ea0225bdab342ee1ae3a354275ccd60ca80/README.md
+db08b66a515fb5d6acca0b3492d25bb44e0deda6241fc1113ac0679d40558c48     2217787  https://huggingface.co/ACE-Step/acestep-5Hz-lm-0.6B/resolve/148d8ea0225bdab342ee1ae3a354275ccd60ca80/added_tokens.json
+a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8        4168  https://huggingface.co/ACE-Step/acestep-5Hz-lm-0.6B/resolve/148d8ea0225bdab342ee1ae3a354275ccd60ca80/chat_template.jinja
+873ca63808b74e1e008ab950114765553b898b489b9e077e80db83348a118384        1386  https://huggingface.co/ACE-Step/acestep-5Hz-lm-0.6B/resolve/148d8ea0225bdab342ee1ae3a354275ccd60ca80/config.json
+8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5     1671853  https://huggingface.co/ACE-Step/acestep-5Hz-lm-0.6B/resolve/148d8ea0225bdab342ee1ae3a354275ccd60ca80/merges.txt
+5d92a60806e2e88c04de58ddc6dde93f2bc8f1336162b3ad5853886c9bcc6b82  1325804024  https://huggingface.co/ACE-Step/acestep-5Hz-lm-0.6B/resolve/148d8ea0225bdab342ee1ae3a354275ccd60ca80/model.safetensors
+76e233bfc357b0b03d7b6e6ba8e799244f358552575a7cdadb78d3d19106b298     1824199  https://huggingface.co/ACE-Step/acestep-5Hz-lm-0.6B/resolve/148d8ea0225bdab342ee1ae3a354275ccd60ca80/special_tokens_map.json
+35af56c3f5cb3ea2cc578aa28a8937770981d504f183ac5c8c38baf4bbd4af4d    24321939  https://huggingface.co/ACE-Step/acestep-5Hz-lm-0.6B/resolve/148d8ea0225bdab342ee1ae3a354275ccd60ca80/tokenizer.json
+6cd70cdd89425971794f5235562edcc608b0629a6c4686ae51a8b8c8b8ba5e95    14072925  https://huggingface.co/ACE-Step/acestep-5Hz-lm-0.6B/resolve/148d8ea0225bdab342ee1ae3a354275ccd60ca80/tokenizer_config.json
+ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910     2776833  https://huggingface.co/ACE-Step/acestep-5Hz-lm-0.6B/resolve/148d8ea0225bdab342ee1ae3a354275ccd60ca80/vocab.json
