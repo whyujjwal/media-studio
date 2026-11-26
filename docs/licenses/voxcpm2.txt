@@ -1,0 +1,26 @@
+SOURCE: https://huggingface.co/mlx-community/VoxCPM2-8bit (MLX port of https://huggingface.co/openbmb/VoxCPM2),
+  run with mlx-audio (https://github.com/Blaizzy/mlx-audio). Chosen from the engines VoiceStudio
+  (https://github.com/debpalash/voicestudio) offers, because its weights are Apache-2.0; VoiceStudio's own default
+  (k2-fsa/OmniVoice) has CC BY-NC weights and the app installs outside the toolkit, so neither is installed.
+TOOL: voxcpm2 (ms clone), saved 2026-11-26
+PINNED: mlx-community/VoxCPM2-8bit revision d52725898a0675703f7f9ddc5a4d1a3cdbb99032;
+  model.safetensors sha256 c07c59aca742fe8f53384a3da4d8a3b3fd98ddc77066dd4bd35b51e08c34a72f (3.22 GB).
+  mlx-audio 0.6.8 (PyPI).
+LICENSE: weights Apache-2.0 (model card of the MLX port and of openbmb/VoxCPM2); mlx-audio MIT.
+VERDICT: usable for commercial work, output included.
+CONSENT: clone only a voice whose owner has agreed (our own narrator, a hired voice actor with a release, a synthetic
+  voice). Never a real person without permission; label synthetic voices where a platform asks.
+
+----- EXCERPT 1: mlx-community/VoxCPM2-8bit README front matter -----
+---
+license: apache-2.0
+base_model: openbmb/VoxCPM2
+tags:
+----- EXCERPT 2: openbmb/VoxCPM2 README -----
+license: apache-2.0
+- 📜 **Fully Open-Source & Commercial-Ready** — Apache-2.0 license, free for commercial use
+## License
+
+Released under the [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) license, free for commercial use. For production deployments, we recommend thorough testing and safety evaluation tailored to your use case.
+----- EXCERPT 3: PyPI mlx-audio 0.6.8 -----
+license: MIT (GitHub Blaizzy/mlx-audio: MIT)

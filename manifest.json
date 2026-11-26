@@ -102,6 +102,37 @@
       "install": "bin/ms sounds build",
       "verified": "2026-11-26",
       "notes": "Derived data, no new download: one index over SFX Kit (320), one canonical take of each earshot design (922, rendered into models/sound-index/earshot/) and the 7 sfx-synth presets. Every file is measured (onset, peak, decay, loudest-150 ms RMS and K-weighted LUFS, true sample peak, brightness) and classified into a primary on-screen moment, secondary moments, intensity, character and moods. Writes index.json, catalogue.md and by-moment/ symlink folders. Needs sfx-kit and earshot installed first. Rebuild: about 10 s when the earshot takes exist, about 5-10 min from scratch. The content engine's sound designer reads index.json."
+    },
+    {
+      "id": "lemo-opuscar",
+      "kind": "video",
+      "status": "installed",
+      "env": "models/lemo-opuscar",
+      "license": "MIT (code); CC-BY-NC-4.0 docs and style prompts, with a permission to make own and client films; films made are ours",
+      "license_source": "docs/licenses/lemo-opuscar.txt",
+      "license_exception": {
+        "approved_by": "owner",
+        "date": "2026-11-26",
+        "scope": "Local style library for making our own and client films. The CC BY-NC docs (STYLE.md, DEMO.md, prompts) stay in models/ (git-ignored) and are never copied into a public repo, sold or redistributed."
+      },
+      "size_gb": 0.4,
+      "invoke": "ms opuscar styles [words] | ms opuscar show <slug> | ms opuscar run core/render/video.mjs <page-dir> [--fps 24] [--out f.mp4] | ms opuscar path",
+      "install": "ms run git clone --filter=blob:none https://github.com/lemomo-ai/lemo-opuscar models/lemo-opuscar && git -C models/lemo-opuscar checkout 439b98af08b04400f8fd8a8dd19cd773c0c96532 && LEMO_OPUSCAR_HOME=$PWD/models/lemo-opuscar ms run sh models/lemo-opuscar/plugin/skills/lemo-opuscar/scripts/setup.sh deps",
+      "verified": "2026-11-26",
+      "notes": "Lemo-Opuscar 2.0.0 by Lemomo (LemoLab): 101 film styles, each a style prompt (STYLE.md) plus a demo film made entirely in code (an HTML page with window.render(t), rendered frame by frame in headless Chromium). Core tier only: Node packages (playwright-core, three), a .venv (numpy, scipy, soundfile, soxr, pillow, fonttools) and chromium-headless-shell in models/playwright. Read DIRECTOR.md and the chosen styles/<slug>/STYLE.md, then build a page and render it with core/render (still, video, readcheck, mux). Demo builds (styles/<slug>/demo/build.sh) download fonts, archive scans, a Kokoro model and sample libraries into the library; run them only when a demo is needed. Not installed: the voice tier (edge-tts is an online Microsoft service; use ms tts) and the music tier. Never reuse the six demo narrations or Clawd (not licensed)."
+    },
+    {
+      "id": "voxcpm2",
+      "kind": "speech",
+      "status": "installed",
+      "env": "envs/clone",
+      "license": "Apache-2.0 (weights); MIT (mlx-audio)",
+      "license_source": "docs/licenses/voxcpm2.txt",
+      "size_gb": 3.5,
+      "invoke": "ms clone \"<text>\" --out f.wav [--ref voice.wav [--ref-text T] | --design \"<voice>\"] [--seed N] [--steps N]",
+      "install": "ms run uv python install 3.12 && ms run uv venv --python 3.12 envs/clone && ms run uv pip install --python envs/clone/bin/python mlx-audio==0.6.8 soundfile && HF_HUB_DISABLE_XET=1 ms run envs/clone/bin/hf download mlx-community/VoxCPM2-8bit --revision d52725898a0675703f7f9ddc5a4d1a3cdbb99032 --exclude 'test_*.wav'",
+      "verified": "2026-11-26",
+      "notes": "VoxCPM2 (openbmb, 2B, 30 languages, 48 kHz), 8-bit MLX port (LM layers 8-bit; VAE/DiT full precision), run with mlx-audio. Voice cloning from a reference recording (5-20 s of clean speech; optional transcript), voice design from a description, or the model's own voice. Output is levelled to about -19 LUFS like ms tts. Speed on an M1 Max: a designed or plain voice about real time, cloning about 6x slower than real time. Long text is spoken sentence by sentence (tools/clone/clone.py). Chosen from VoiceStudio's engines for its Apache-2.0 weights; VoiceStudio itself is not installed (desktop app outside the toolkit; default OmniVoice weights are CC BY-NC). HF_HUB_DISABLE_XET=1: the Xet transfer stalls on this network, plain HTTPS works. model.safetensors sha256 c07c59aca742fe8f53384a3da4d8a3b3fd98ddc77066dd4bd35b51e08c34a72f. Consent: clone only a voice whose owner agreed."
     }
   ]
 }

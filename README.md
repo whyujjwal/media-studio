@@ -9,6 +9,8 @@ One local toolkit for the audio and video models a content pipeline needs, insta
 | sfx-synth | procedural UI blips (own code) | MIT | 0.03 GB | `ms sfx pop --out f.wav` |
 | sound-index | one search over all 1249 sounds above, measured and classified by on-screen moment | CC0 + earshot output | 0.2 GB | `ms sounds find "number lands" --dur 0.4` |
 | kokoro-tts | voiceover, 41 voices incl. Hindi | Apache-2.0 | 1 GB | `ms tts "Hello" --out f.wav --voice af_heart` |
+| voxcpm2 | voice cloning and voice design, 30 languages, 48 kHz ([openbmb/VoxCPM2](https://huggingface.co/openbmb/VoxCPM2), 8-bit MLX) | Apache-2.0 | 3.5 GB | `ms clone "Hello" --ref voice.wav --out f.wav` |
+| lemo-opuscar | 100 film styles made in code, with their renderer ([lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar)) | MIT code; style docs CC BY-NC with a permission for your own and client films | 0.4 GB | `ms opuscar styles risograph` |
 | parakeet-asr | transcription (English) | CC-BY-4.0 | 0.4 GB | `ms transcribe f.wav` |
 | ace-step | instrumental music, 10–120 s | MIT | 8.6 GB | `ms music gen --prompt "..." --dur 20 --out f.wav` |
 | musetalk | lip-sync: re-voice a talking-head clip with new speech | MIT (see cautions) | 5 GB | `ms lipsync --video base.mp4 --audio line.wav --out out.mp4` |
@@ -25,7 +27,7 @@ macOS on Apple silicon (tested on an M1 Max with 64 GB), Node 22+, [uv](https://
 git clone https://github.com/whyujjwal/media-studio ~/Developer/media-studio
 cd ~/Developer/media-studio
 bin/ms doctor                 # checks node, uv, ffmpeg, disk and budget
-bin/ms install sfx-kit        # then any of: earshot sound-index (after sfx-kit + earshot) kokoro-tts parakeet-asr sfx-synth ace-step musetalk
+bin/ms install sfx-kit        # then any of: earshot sound-index (after sfx-kit + earshot) kokoro-tts voxcpm2 lemo-opuscar parakeet-asr sfx-synth ace-step musetalk
 ```
 
 `ms install <id>` runs that tool's pinned install steps from `manifest.json` and then `ms doctor`. Everything (Python interpreters, virtualenvs, model weights, caches) stays inside this folder: `ms run` points uv, Hugging Face, torch and npm caches here, and nothing touches PATH or your shell config. Call `ms` by its path, or alias it yourself.
@@ -33,7 +35,7 @@ bin/ms install sfx-kit        # then any of: earshot sound-index (after sfx-kit 
 ## Rules the toolkit keeps
 
 1. **Licence first.** A tool gets `docs/licenses/<id>.txt` (source, licence of code and weights, pinned revisions, verbatim excerpts, verdict) before it is installed. Non-commercial or gated weights are not installed; `ms doctor` fails on them.
-2. **Disk budget.** `envs/`, `models/` and `cache/` may use at most 22 GB (`MS_BUDGET_GB`), and the disk keeps at least 10 GB free (`MS_MIN_FREE_GB`). `ms doctor` enforces both.
+2. **Disk budget.** `envs/`, `models/` and `cache/` may use at most 30 GB (`MS_BUDGET_GB`), and the disk keeps at least 10 GB free (`MS_MIN_FREE_GB`). `ms doctor` enforces both.
 3. **Pinned and verified.** Code at fixed commits, weights at fixed revisions with sha256 where it matters; checkpoints load weights-only.
 4. **Tested.** `bash tests/test_ms.sh`, `tests/test_sfx_libs.sh`, `tests/test_lipsync.sh` (fast); `MS_TEST_HEAVY=1` adds end-to-end runs.
 

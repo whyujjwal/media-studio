@@ -1,0 +1,38 @@
+SOURCE: https://github.com/lemomo-ai/lemo-opuscar
+TOOL: lemo-opuscar (film-style library for coding agents), saved 2026-11-26
+PINNED: commit 439b98af08b04400f8fd8a8dd19cd773c0c96532 (2026-11-26), package version 2.0.0. Installed at models/lemo-opuscar.
+LICENSE (from its LICENSE file and REUSE.toml; copyright SecondFirst Pty Ltd, trading as LemoLab):
+  - Code (core/, tools/, styleboard/, plugin/, each demo's code, data, config): MIT.
+  - Docs (every *.md, incl. each style's STYLE.md and DEMO.md, and the image-generation prompts): CC BY-NC 4.0,
+    PLUS an additional permission (quoted below) to read, follow, copy and adapt them to make your own films,
+    commercial and client films included.
+  - Films you make with the library are yours, commercial included, no credit needed.
+  - Demo films, posters, stills: CC BY 4.0 (third-party material inside keeps its own terms).
+  - NOT licensed: six demo narration tracks (Microsoft Edge TTS, Doubao TTS), Clawd (Anthropic's character),
+    third-party interfaces, names, logos and trademarks, re-created third-party works.
+VERDICT: usable to make our own films, commercial and client work included. NOT allowed without a commercial licence
+  from LemoLab: sharing the docs (or adapted versions) beyond the people working on a film and its delivered project
+  files, selling them, or putting them into a product or service run for commercial advantage. So: never copy STYLE.md
+  or other docs into the public content-engine or media-studio repos; never reuse the demo narration or Clawd.
+OWNER EXCEPTION: approved by the owner on 2026-11-26 (chat) for local use as a style library to make our own and client
+  films; the CC BY-NC docs stay local (models/ is git-ignored) and are never redistributed.
+NOT INSTALLED: the voice tier (edge-tts is an online Microsoft service; faster-whisper duplicates parakeet-asr; our
+  kokoro-tts covers offline voice). The music tier (numba) and sample libraries only on request.
+
+----- EXCERPT 1: LICENSE, "WHICH LICENCE APPLIES" rules 2 and 4 (commit above) -----
+2. Docs: Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0, LICENSES/CC-BY-NC-4.0.txt).
+   - Every Markdown file (*.md): the guides, each style's STYLE.md and DEMO.md, the READMEs, and the Markdown of the Claude Code skill.
+   - The image-generation prompts: everything under styles/*/demo/prompts/, styles/manga-panels/demo/tools/style_suffix.txt and styles/comic-history/demo/tools/sheets.json.
+4. Code: MIT License (LICENSES/MIT.txt). Everything else that is ours: the code in core/, tools/, styleboard/ and plugin/ and each demo's code, with the data, configuration, CREDITS and small assets they use. Where the MIT text speaks of "this software and associated documentation files (the "Software")", it means the material under this rule only, not the docs of rule 2.
+----- EXCERPT 2: LICENSE, "FILMS YOU MAKE" -----
+FILMS YOU MAKE
+
+Films you make with the library are yours, commercial films included, and need no credit; third-party material you use in them (for example samples under CC BY) keeps its own terms.
+----- EXCERPT 3: LICENSE, "ADDITIONAL PERMISSION FOR THE DOCS" -----
+ADDITIONAL PERMISSION FOR THE DOCS
+
+In addition to CC BY-NC 4.0, Lemomo (LemoLab) grants a worldwide, royalty-free, non-exclusive, irrevocable permission to you and the people working with you on a film (staff, contractors, the client) to read, follow, copy and adapt the docs to make your own films (commercial and client films included), and to include them, or versions you adapted, in the project files you deliver for that film. A style you change and keep as your own to make your films (MY-STYLES.md) is covered. This permission does not cover sharing the docs or adapted versions with others beyond those people and those project files, or selling them: CC BY-NC 4.0 and the commercial licence below govern those.
+----- EXCERPT 4: LICENSE, "COMMERCIAL LICENCE" (first paragraph) -----
+COMMERCIAL LICENCE
+
+Any commercial use of the docs beyond the permission above (for example selling them, or putting them, whole, in part or adapted, into a product or service run for commercial advantage, paid or not) needs a commercial licence. To ask for one, email lemomo.studio@gmail.com. A commercial licence covers the version of the library named in the written agreement and the versions published after it, only to the extent of the rights Lemomo (LemoLab) holds or is authorised to license. The agreement lists what it excludes: third-party material, the models and software the tools download or call, the six narration tracks above, Clawd and other third-party interfaces, names and logos, third-party works re-created in the films, real people's likeness, names and voices, third-party text quoted in the docs and films, and all trademarks.

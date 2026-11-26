@@ -155,7 +155,7 @@ run env MS_BUDGET_GB=0 "$TKB/bin/ms" doctor
 assert_rc "doctor exits 1 when cache/ exceeds MS_BUDGET_GB" 1
 assert_line "doctor prints fail budget when over budget" "fail budget"
 run "$TKB/bin/ms" doctor
-assert_rc "doctor passes the same toolkit under the default 22 GB budget" 0
+assert_rc "doctor passes the same toolkit under the default 30 GB budget" 0
 
 # ---------------------------------------------------------------- (c) licence evidence
 TKL="$(mk_toolkit lic "$(manifest "$(tool nolic installed)")")"
@@ -221,6 +221,21 @@ for l in "Apache-2.0 licence" "MIT" "Apache-2.0" "BSD-3-Clause" "ISC licence sin
          "Apache License 2.0" "CC0-1.0" "since 2024 licence"; do nc_check "$l" pass; done
 for l in "CC-BY-NC-4.0" "CC BY-NC-SA 4.0" "NC" "Non-Commercial" "non-commercial research" "NonCommercial" \
          "Non Commercial" "non_commercial" "Creative Commons Attribution-NonCommercial"; do nc_check "$l" fail; done
+
+# An NC licence passes only with an owner exception: manifest fields and an OWNER EXCEPTION line.
+exc_entry='{"id":"t","kind":"sfx","status":"installed","env":"envs/x","size_gb":0.1,"invoke":"ms run x","install":"x","verified":false,"license":"MIT code; CC-BY-NC-4.0 docs","license_source":"docs/licenses/t.txt","license_exception":{"approved_by":"owner","date":"2026-11-26","scope":"own films"}}'
+TKE="$(mk_toolkit exc_ok "$(manifest "$exc_entry")")"; mkdir -p "$TKE/docs/licenses"
+printf 'LICENSE: x\nOWNER EXCEPTION: own films only\n' > "$TKE/docs/licenses/t.txt"
+run "$TKE/bin/ms" doctor
+assert_line "(d) NC licence with a complete owner exception passes" "ok license:t"
+TKE="$(mk_toolkit exc_noline "$(manifest "$exc_entry")")"; mkdir -p "$TKE/docs/licenses"
+printf 'LICENSE: x\n' > "$TKE/docs/licenses/t.txt"
+run "$TKE/bin/ms" doctor
+assert_line "(d) NC licence whose evidence lacks the OWNER EXCEPTION line fails" "fail license:t"
+TKE="$(mk_toolkit exc_noscope "$(manifest "${exc_entry/,\"scope\":\"own films\"/}")")"; mkdir -p "$TKE/docs/licenses"
+printf 'OWNER EXCEPTION: x\n' > "$TKE/docs/licenses/t.txt"
+run "$TKE/bin/ms" doctor
+assert_line "(d) NC licence exception without a scope fails" "fail license:t"
 
 # ---------------------------------------------------------------- manifest shape
 TKM="$(mk_toolkit badjson 'not json')"

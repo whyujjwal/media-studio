@@ -14,6 +14,8 @@
 #   ms music gen ...  generate an instrumental clip with ACE-Step 1.5 (tools/music/gen.py in envs/music)
 #   ms sfxkit ...     search the CC0 SFX Kit library (tools/sfxkit/find.mjs over models/sfx-kit)
 #   ms earshot ...    earshot sound effects from words (envs/earshot)
+#   ms clone ...      speech in a cloned or designed voice, VoxCPM2 (envs/clone)
+#   ms opuscar ...    Lemo-Opuscar film-style library (models/lemo-opuscar)
 #   ms lipsync ...    re-voice a talking-head clip with new audio, MuseTalk 1.5 (envs/musetalk)
 #   ms sounds ...     search the unified sound index (SFX Kit + earshot + sfx-synth)
 #
@@ -33,7 +35,7 @@ MS_ROOT="$(cd -P "$(dirname "$src")/.." && pwd)"
 
 # Limits (GB). Overridable per invocation: MS_MIN_FREE_GB=20 ms doctor
 export MS_ROOT
-export MS_BUDGET_GB="${MS_BUDGET_GB:-22}"
+export MS_BUDGET_GB="${MS_BUDGET_GB:-30}"
 export MS_MIN_FREE_GB="${MS_MIN_FREE_GB:-10}"
 
 # Keep every download and cache inside the toolkit.
@@ -81,11 +83,15 @@ usage: ms <command> [args]
                   render a sound effect from words with earshot (922 designs, CPU, no model)
   sounds find "<on-screen moment>" [--moment M] [--intensity I] [--mood M] [--dur S] [--json] | show ID | moments | build
                   one search over every sound (SFX Kit, earshot, sfx-synth), measured and classified
+  clone "<text>" --out f.wav [--ref voice.wav [--ref-text T] | --design "<voice>"] [--seed N]
+                  speech in a cloned or designed voice, VoxCPM2 8-bit (consent required)
+  opuscar styles [words] | show <slug> | run <file> [args] | path
+                  Lemo-Opuscar film styles made in code (docs: own films only, never republish)
   lipsync --video BASE.mp4 --audio LINE.wav --out OUT.mp4 [--fp16]
                   re-voice a talking-head clip with new speech (MuseTalk 1.5, Apple GPU)
   help            show this message
 
-env: MS_BUDGET_GB (default 22), MS_MIN_FREE_GB (default 10)
+env: MS_BUDGET_GB (default 30), MS_MIN_FREE_GB (default 10)
 EOF
 }
 
@@ -182,6 +188,17 @@ EOF
       exec "$MS_ROOT/envs/earshot/bin/python" "$MS_ROOT/tools/sounds/build_index.py"
     fi
     exec node "$MS_ROOT/tools/sounds/sounds.mjs" "$@"
+    ;;
+  clone)
+    clone_python="$MS_ROOT/envs/clone/bin/python"
+    if [ ! -x "$clone_python" ]; then
+      echo "ms: voice cloning is not installed (envs/clone); run: ms install voxcpm2" >&2
+      exit 1
+    fi
+    exec "$clone_python" "$MS_ROOT/tools/clone/clone.py" "$@"
+    ;;
+  opuscar)
+    exec node "$MS_ROOT/tools/opuscar/opuscar.mjs" "$@"
     ;;
   lipsync)
     lipsync_python="$MS_ROOT/envs/musetalk/bin/python"
