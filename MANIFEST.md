@@ -1,8 +1,8 @@
 # media-studio manifest
 
-The central toolkit for local video and audio generation on this Mac, at `/Users/ujjwalraj/Developer/media-studio` (its own git repo). Tools are installed once, here, so no project reinstalls models.
+The central toolkit for local video and audio generation on a Mac, cloned to `~/Developer/media-studio` by convention (its own git repo). Tools are installed once, here, so no project reinstalls models.
 
-**Calling it.** Use the absolute path `/Users/ujjwalraj/Developer/media-studio/bin/ms`; it is not on PATH and must not be added. Commands: `ms doctor`, `ms size`, `ms list [--md]`, `ms run <cmd...>`, `ms sfx`, `ms sfxkit`, `ms earshot`, `ms lipsync`, `ms tts`, `ms transcribe`, `ms music gen`. Each tool's exact call is in the `invoke` column below; `ms <command> --help` lists its options.
+**Calling it.** Use the absolute path to `bin/ms` (e.g. `~/Developer/media-studio/bin/ms`); it is not put on PATH. Commands: `ms install <id>`, `ms doctor`, `ms size`, `ms list [--md]`, `ms run <cmd...>`, `ms sfx`, `ms sfxkit`, `ms earshot`, `ms lipsync`, `ms tts`, `ms transcribe`, `ms music gen`. Each tool's exact call is in the `invoke` column below; `ms <command> --help` lists its options.
 
 **Budget.** The toolkit (`envs/`, `models/`, `cache/`) may use at most 22 GB (raised from 15 GB by the owner on 2026-11-26 for MuseTalk) and the disk must keep at least 10 GB free; `ms doctor` enforces both. At the time of writing (2026-11-26) the toolkit uses 19.0 GB (`ms size` gives the current figure). Every installed tool must have licence evidence under `docs/licenses/`; non-commercial or gated weights are not installed.
 
@@ -22,7 +22,7 @@ The central toolkit for local video and audio generation on this Mac, at `/Users
 
 Available on request only; nothing below is installed or has licence evidence saved, so neither is cleared by the licence gate yet.
 
-- **FLUX via mflux** (kind `image`, local FLUX on MLX). Disk size unknown: the media-use skill notes (`/Users/ujjwalraj/.claude/skills/media-use/references/operations.md`) give RAM needs, not download sizes (about 8 GB available RAM for FLUX.1 schnell int4, about 32 GB for FLUX.2 Klein 4B int4). They also say the official FLUX repos are gated and that the tool points at community 4-bit re-uploads, so the licence must be checked before any install.
+- **FLUX via mflux** (kind `image`, local FLUX on MLX). Disk size unknown: the media-use skill notes (`~/.claude/skills/media-use/references/operations.md`) give RAM needs, not download sizes (about 8 GB available RAM for FLUX.1 schnell int4, about 32 GB for FLUX.2 Klein 4B int4). They also say the official FLUX repos are gated and that the tool points at community 4-bit re-uploads, so the licence must be checked before any install.
 - **LTX** (kind `video`, LTX 2.3 on MLX via `dgrauet/ltx-2-mlx`). Disk size unknown: the notes only report a verified run on a 24 GB Mac (512x320, 33 frames, with audio). Licence not checked.
 
-The install commands in the media-use notes (`/Users/ujjwalraj/.claude/skills/media-use/references/setup-providers.md`) create `~/.venvs/mflux` and clone `ltx-2-mlx` into the working directory, outside this toolkit, so they are not copied here and must not be run as written. To add either, follow "Adding a tool" in the media-studio skill (licence evidence, size gate, `ms run` install inside the toolkit, a manifest entry, a test, `ms` wiring). Measure the size first: the toolkit has only a few GB of budget headroom left.
+The install commands in the media-use notes (`~/.claude/skills/media-use/references/setup-providers.md`) create `~/.venvs/mflux` and clone `ltx-2-mlx` into the working directory, outside this toolkit, so they are not copied here and must not be run as written. To add either, follow "Adding a tool" in the media-studio skill (licence evidence, size gate, `ms run` install inside the toolkit, a manifest entry, a test, `ms` wiring). Measure the size first: the toolkit has only a few GB of budget headroom left.

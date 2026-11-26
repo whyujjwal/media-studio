@@ -3,6 +3,7 @@
 # shell rc files or PATH, and the cache variables below exist only inside this
 # process and the commands it runs.
 #
+#   ms install ID     run a tool's install steps from manifest.json, with doctor checks around it
 #   ms doctor         check node/uv/ffmpeg, free disk, toolkit budget, licences
 #   ms size           GB used by envs/ models/ cache/
 #   ms list [--md]    show manifest.json (--md prints a markdown table)
@@ -60,6 +61,7 @@ usage() {
   cat <<'EOF'
 usage: ms <command> [args]
 
+  install ID      install a tool from manifest.json (ms list shows the ids), with doctor checks before and after
   doctor          check node, uv, ffmpeg, free disk, toolkit budget and licences
   size            print GB used by envs/ models/ cache/
   list [--md]     list tools in manifest.json (--md: markdown table)
@@ -100,6 +102,17 @@ if [ $# -gt 0 ]; then shift; fi
 
 case "$cmd" in
   doctor|size|list) doctor_mjs "$cmd" "$@" ;;
+  install)
+    id="${1:-}"
+    if [ -z "$id" ]; then echo "usage: ms install <id>   (ids: ms list)" >&2; exit 2; fi
+    steps="$(node -e 'const m=require(process.argv[1]);const t=m.tools.find(t=>t.id===process.argv[2]);if(!t){console.error("ms: no tool "+process.argv[2]+" in manifest.json");process.exit(2)}process.stdout.write(t.install)' "$MS_ROOT/manifest.json" "$id")" || exit $?
+    echo "ms install $id: checking the toolkit first (licences, disk, budget)"
+    "$MS_ROOT/bin/ms" doctor >/dev/null || echo "ms: doctor reports a problem (run ms doctor); continuing only for missing tools" >&2
+    echo "running: $steps"
+    (cd "$MS_ROOT" && PATH="$MS_ROOT/bin:$PATH" bash -euo pipefail -c "$steps")
+    echo "ms install $id: done; running doctor"
+    exec "$MS_ROOT/bin/ms" doctor
+    ;;
   run)
     if [ $# -eq 0 ]; then
       echo "ms: run needs a command, e.g. ms run env" >&2

@@ -10,3 +10,9 @@ __pycache__/
 
 # MuseTalk upstream code: cloned at a pinned commit by tools/musetalk/install.sh
 tools/musetalk/src/
+
+# Video projects and project-specific tools stay local (not part of the toolkit repo)
+videos/
+tools/capture-ui/
+tools/mix/
+tools/claims/
