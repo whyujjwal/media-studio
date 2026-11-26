@@ -155,7 +155,7 @@ run env MS_BUDGET_GB=0 "$TKB/bin/ms" doctor
 assert_rc "doctor exits 1 when cache/ exceeds MS_BUDGET_GB" 1
 assert_line "doctor prints fail budget when over budget" "fail budget"
 run "$TKB/bin/ms" doctor
-assert_rc "doctor passes the same toolkit under the default 15 GB budget" 0
+assert_rc "doctor passes the same toolkit under the default 22 GB budget" 0
 
 # ---------------------------------------------------------------- (c) licence evidence
 TKL="$(mk_toolkit lic "$(manifest "$(tool nolic installed)")")"

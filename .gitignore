@@ -7,3 +7,6 @@ node_modules/
 *.log
 __pycache__/
 *.pyc
+
+# MuseTalk upstream code: cloned at a pinned commit by tools/musetalk/install.sh
+tools/musetalk/src/

@@ -1,0 +1,32 @@
+SOURCE: https://github.com/TMElyralab/MuseTalk (code) and https://huggingface.co/TMElyralab/MuseTalk (weights)
+TOOL: musetalk (ms lipsync), saved 2026-11-26
+PINNED: code commit 2536eaf06b85f775d8e04b7fd81bf6699155a58d (tools/musetalk/src); weights repo revision c9ac4cdcedca (musetalkV15/unet.pth + musetalk.json only; V1.0 weights and syncnet are not installed).
+LICENSE: MIT for the code and the MuseTalk 1.5 weights.
+VERDICT: usable commercially per the authors, with two cautions below. Passes the toolkit gate (no NC/gated licence on anything installed).
+
+CAUTION 1 (training data): the weights NOTICE says the model was "trained on the HDTF and private dataset. Please, communicate with the HDTF owner about commercialization issues." HDTF is a research dataset built from YouTube videos. The weights themselves are MIT; whether the training data's terms reach outputs is unsettled. The owner was told this on 2026-11-26.
+CAUTION 2 (face parsing weights): 79999_iter.pth comes from zllrunning/face-parsing.PyTorch (code MIT, listed as MIT in MuseTalk's NOTICE), trained on CelebAMask-HQ, whose dataset terms are non-commercial research. Same unsettled question as above; it is used only to build the blending mask.
+NOT USED: the repo's test data ("collected from internet ... non-commercial research purposes only") is used only for a local smoke test, never published.
+
+Components installed with it:
+  - stabilityai/sd-vae-ft-mse: MIT (HF licence tag), config.json + diffusion_pytorch_model.bin
+  - openai/whisper-tiny: Apache-2.0 on HF (Whisper code MIT), config.json + pytorch_model.bin + preprocessor_config.json
+  - yzd-v/DWPose dw-ll_ucoco_384.pth: Apache-2.0 (HF licence tag)
+  - face-parse-bisent: 79999_iter.pth (see caution 2) + torchvision resnet18-5c106cde.pth (BSD-3-Clause, torchvision)
+  - face_detection (S3FD, vendored in MuseTalk from the face-alignment project, BSD-3-Clause); weights s3fd-619a316812.pth from https://www.adrianbulat.com/downloads/python-fan/ (sha256 619a3168...3543) at models/torch/hub/checkpoints
+  - mmcv 2.0.1 built from the PyPI sdist with three build-flag patches (see tools/musetalk/install.sh); Apache-2.0
+SAFETY: every checkpoint loads with torch weights_only=True; the DWPose training checkpoint was converted to a tensors-only file (tools/musetalk/clean_dwpose.py).
+  - mmengine / mmcv / mmdet / mmpose: Apache-2.0
+
+----- EXCERPT 1: README.md "Disclaimer/License" (commit above) -----
+`code`: The code of MuseTalk is released under the MIT License. There is no limitation for both academic and commercial usage.
+`model`: The trained model are available for any purpose, even commercially.
+`other opensource model`: Other open-source models used must comply with their license, such as whisper, ft-mse-vae, dwpose, S3FD, etc..
+The testdata are collected from internet, which are available for non-commercial research purposes only.
+
+----- EXCERPT 2: weights NOTICE (huggingface.co/TMElyralab/MuseTalk/raw/main/NOTICE) -----
+1. The MuseTalk 1.5 model is released under the MIT License.
+2. Model weight available trained on the HDTF and private dataset. Please, communicate with the HDTF owner about commercialization issues.
+
+----- EXCERPT 3: HF API licence tags (2026-11-26) -----
+TMElyralab/MuseTalk license:mit gated=False | stabilityai/sd-vae-ft-mse license:mit | openai/whisper-tiny license:apache-2.0 | yzd-v/DWPose license:apache-2.0

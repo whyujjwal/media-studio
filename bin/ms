@@ -13,6 +13,7 @@
 #   ms music gen ...  generate an instrumental clip with ACE-Step 1.5 (tools/music/gen.py in envs/music)
 #   ms sfxkit ...     search the CC0 SFX Kit library (tools/sfxkit/find.mjs over models/sfx-kit)
 #   ms earshot ...    earshot sound effects from words (envs/earshot)
+#   ms lipsync ...    re-voice a talking-head clip with new audio, MuseTalk 1.5 (envs/musetalk)
 #
 # To add a subcommand: add a branch to the case statement at the bottom and keep
 # the real work in lib/ (or a tool's own script run through `ms run`).
@@ -30,7 +31,7 @@ MS_ROOT="$(cd -P "$(dirname "$src")/.." && pwd)"
 
 # Limits (GB). Overridable per invocation: MS_MIN_FREE_GB=20 ms doctor
 export MS_ROOT
-export MS_BUDGET_GB="${MS_BUDGET_GB:-15}"
+export MS_BUDGET_GB="${MS_BUDGET_GB:-22}"
 export MS_MIN_FREE_GB="${MS_MIN_FREE_GB:-10}"
 
 # Keep every download and cache inside the toolkit.
@@ -75,9 +76,11 @@ usage: ms <command> [args]
                   search the 320-sound CC0 SFX Kit (designed sounds with sync points)
   earshot make "<sound in words>" -o F.wav  (or any earshot command)
                   render a sound effect from words with earshot (922 designs, CPU, no model)
+  lipsync --video BASE.mp4 --audio LINE.wav --out OUT.mp4 [--fp16]
+                  re-voice a talking-head clip with new speech (MuseTalk 1.5, Apple GPU)
   help            show this message
 
-env: MS_BUDGET_GB (default 15), MS_MIN_FREE_GB (default 10)
+env: MS_BUDGET_GB (default 22), MS_MIN_FREE_GB (default 10)
 EOF
 }
 
@@ -156,6 +159,14 @@ EOF
       exit 1
     fi
     exec "$earshot_bin" "$@"
+    ;;
+  lipsync)
+    lipsync_python="$MS_ROOT/envs/musetalk/bin/python"
+    if [ ! -x "$lipsync_python" ]; then
+      echo "ms: MuseTalk is not installed (envs/musetalk); run tools/musetalk/install.sh from the toolkit root (manifest id musetalk)" >&2
+      exit 1
+    fi
+    exec "$lipsync_python" "$MS_ROOT/tools/musetalk/lipsync.py" "$@"
     ;;
   help|-h|--help) usage ;;
   "") usage >&2; exit 2 ;;

@@ -76,6 +76,19 @@
       "install": "ms run uv venv --python 3.12 envs/earshot && ms run uv pip install --python envs/earshot/bin/python \"earshot[mcp] @ git+https://github.com/Leonxlnx/earshot@7a7f7c5c70d4a763a1eca4b3666af7c77e313f97\"",
       "verified": "2026-11-26",
       "notes": "earshot 1.0.0: renders sound effects from words from a catalogue of 922 designs (UI, foley, ambience beds, game, chip, drums, film/motion effects), CPU only, no model, no network. Base + mcp extra only; the listen extra (2.2 GB of models: describe, match, rank, critique, build's ears) is not installed because it does not fit the budget. First call compiles numba loops (about 40 s); later calls are fast. ms sets EARSHOT_HOME to cache/earshot."
+    },
+    {
+      "id": "musetalk",
+      "kind": "video",
+      "status": "installed",
+      "env": "envs/musetalk",
+      "license": "MIT",
+      "license_source": "docs/licenses/musetalk.txt",
+      "size_gb": 5.0,
+      "invoke": "ms lipsync --video base.mp4 --audio line.wav --out out.mp4 [--fp16] [--batch 8]",
+      "install": "bash tools/musetalk/install.sh (from the toolkit root)",
+      "verified": "2026-11-26",
+      "notes": "MuseTalk 1.5 lip-sync (Tencent, MIT code and weights): re-voices an existing talking-head clip with new speech, e.g. a base clip from a paid HeyGen custom avatar or a filmed person (with consent) + a Kokoro voiceover. Runs on the Apple GPU (MPS); face tracking (mmpose DWPose + S3FD) runs on CPU and is cached per base clip in cache/musetalk. Measured on the M1 Max: a 6 s line on a 10.7 s 704x1216 base clip took 384 s the first time (face tracking 232 s, generation 43 s at 3.5 fps, blending ~95 s) and much less on reuse; peak memory footprint 15 GB. The model works on a 256x256 face crop, so close-ups at 1080p look softer around the mouth. Cautions in the evidence file: weights trained partly on HDTF (authors suggest asking HDTF's owners about commercial use) and the face-parsing weights were trained on CelebAMask-HQ. mmcv 2.0.1 is built from source with three flag patches (install.sh). All checkpoints load weights-only; the DWPose checkpoint is converted to tensors-only. size_gb: env 1.0 + weights 3.9 + S3FD 0.1 (models/torch)."
     }
   ]
 }
