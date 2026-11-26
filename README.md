@@ -7,6 +7,7 @@ One local toolkit for the audio and video models a content pipeline needs, insta
 | sfx-kit | 320 designed sound effects with sync points ([wyzowl/sfx-kit](https://github.com/wyzowl/sfx-kit)) | CC0 | 0.07 GB | `ms sfxkit find "logo reveal"` |
 | earshot | sound effects rendered from words ([Leonxlnx/earshot](https://github.com/Leonxlnx/earshot)) | MIT | 0.3 GB | `ms earshot make "soft success chime" -o f.wav` |
 | sfx-synth | procedural UI blips (own code) | MIT | 0.03 GB | `ms sfx pop --out f.wav` |
+| sound-index | one search over all 1249 sounds above, measured and classified by on-screen moment | CC0 + earshot output | 0.2 GB | `ms sounds find "number lands" --dur 0.4` |
 | kokoro-tts | voiceover, 41 voices incl. Hindi | Apache-2.0 | 1 GB | `ms tts "Hello" --out f.wav --voice af_heart` |
 | parakeet-asr | transcription (English) | CC-BY-4.0 | 0.4 GB | `ms transcribe f.wav` |
 | ace-step | instrumental music, 10–120 s | MIT | 8.6 GB | `ms music gen --prompt "..." --dur 20 --out f.wav` |
@@ -24,7 +25,7 @@ macOS on Apple silicon (tested on an M1 Max with 64 GB), Node 22+, [uv](https://
 git clone https://github.com/whyujjwal/media-studio ~/Developer/media-studio
 cd ~/Developer/media-studio
 bin/ms doctor                 # checks node, uv, ffmpeg, disk and budget
-bin/ms install sfx-kit        # then any of: earshot kokoro-tts parakeet-asr sfx-synth ace-step musetalk
+bin/ms install sfx-kit        # then any of: earshot sound-index (after sfx-kit + earshot) kokoro-tts parakeet-asr sfx-synth ace-step musetalk
 ```
 
 `ms install <id>` runs that tool's pinned install steps from `manifest.json` and then `ms doctor`. Everything (Python interpreters, virtualenvs, model weights, caches) stays inside this folder: `ms run` points uv, Hugging Face, torch and npm caches here, and nothing touches PATH or your shell config. Call `ms` by its path, or alias it yourself.

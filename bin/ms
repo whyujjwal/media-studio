@@ -15,6 +15,7 @@
 #   ms sfxkit ...     search the CC0 SFX Kit library (tools/sfxkit/find.mjs over models/sfx-kit)
 #   ms earshot ...    earshot sound effects from words (envs/earshot)
 #   ms lipsync ...    re-voice a talking-head clip with new audio, MuseTalk 1.5 (envs/musetalk)
+#   ms sounds ...     search the unified sound index (SFX Kit + earshot + sfx-synth)
 #
 # To add a subcommand: add a branch to the case statement at the bottom and keep
 # the real work in lib/ (or a tool's own script run through `ms run`).
@@ -78,6 +79,8 @@ usage: ms <command> [args]
                   search the 320-sound CC0 SFX Kit (designed sounds with sync points)
   earshot make "<sound in words>" -o F.wav  (or any earshot command)
                   render a sound effect from words with earshot (922 designs, CPU, no model)
+  sounds find "<on-screen moment>" [--moment M] [--intensity I] [--mood M] [--dur S] [--json] | show ID | moments | build
+                  one search over every sound (SFX Kit, earshot, sfx-synth), measured and classified
   lipsync --video BASE.mp4 --audio LINE.wav --out OUT.mp4 [--fp16]
                   re-voice a talking-head clip with new speech (MuseTalk 1.5, Apple GPU)
   help            show this message
@@ -172,6 +175,13 @@ EOF
       exit 1
     fi
     exec "$earshot_bin" "$@"
+    ;;
+  sounds)
+    if [ "${1:-}" = build ]; then
+      [ -x "$MS_ROOT/envs/earshot/bin/python" ] || { echo "ms: sounds build needs earshot (ms install earshot) and sfx-kit" >&2; exit 1; }
+      exec "$MS_ROOT/envs/earshot/bin/python" "$MS_ROOT/tools/sounds/build_index.py"
+    fi
+    exec node "$MS_ROOT/tools/sounds/sounds.mjs" "$@"
     ;;
   lipsync)
     lipsync_python="$MS_ROOT/envs/musetalk/bin/python"

@@ -37,6 +37,7 @@ def fail(message, code=1):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="ms transcribe", description="Transcribe an audio or video file with a local Parakeet model.")
     ap.add_argument("audio", help="the file to transcribe (wav, mp3, m4a, mp4, ... anything ffmpeg decodes)")
+    ap.add_argument("--json", action="store_true", help="print JSON: text plus every word with start/end seconds (for captions)")
     args = ap.parse_args(argv)
 
     audio = Path(args.audio)
@@ -72,6 +73,22 @@ def main(argv=None) -> int:
     text = " ".join(CONTROL_TOKEN.sub("", result.text).split())
     if not text:
         print(f"ms transcribe: no speech found in {audio}", file=sys.stderr)
+    if args.json:
+        import json
+        words = []
+        for sentence in result.sentences:
+            for tok in sentence.tokens:
+                piece = CONTROL_TOKEN.sub("", tok.text)
+                if not piece.strip():
+                    continue
+                # A token that starts with a space begins a new word; others continue it.
+                if piece.startswith(" ") or not words:
+                    words.append({"text": piece.strip(), "start": round(float(tok.start), 3), "end": round(float(tok.end), 3)})
+                else:
+                    words[-1]["text"] += piece
+                    words[-1]["end"] = round(float(tok.end), 3)
+        print(json.dumps({"text": text, "words": words}, ensure_ascii=False))
+        return 0
     print(text)
     return 0
 

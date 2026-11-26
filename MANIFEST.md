@@ -2,9 +2,9 @@
 
 The central toolkit for local video and audio generation on a Mac, cloned to `~/Developer/media-studio` by convention (its own git repo). Tools are installed once, here, so no project reinstalls models.
 
-**Calling it.** Use the absolute path to `bin/ms` (e.g. `~/Developer/media-studio/bin/ms`); it is not put on PATH. Commands: `ms install <id>`, `ms doctor`, `ms size`, `ms list [--md]`, `ms run <cmd...>`, `ms sfx`, `ms sfxkit`, `ms earshot`, `ms lipsync`, `ms tts`, `ms transcribe`, `ms music gen`. Each tool's exact call is in the `invoke` column below; `ms <command> --help` lists its options.
+**Calling it.** Use the absolute path to `bin/ms` (e.g. `~/Developer/media-studio/bin/ms`); it is not put on PATH. Commands: `ms install <id>`, `ms doctor`, `ms size`, `ms list [--md]`, `ms run <cmd...>`, `ms sfx`, `ms sfxkit`, `ms sounds`, `ms earshot`, `ms lipsync`, `ms tts`, `ms transcribe`, `ms music gen`. Each tool's exact call is in the `invoke` column below; `ms <command> --help` lists its options.
 
-**Budget.** The toolkit (`envs/`, `models/`, `cache/`) may use at most 22 GB (raised from 15 GB by the owner on 2026-11-26 for MuseTalk) and the disk must keep at least 10 GB free; `ms doctor` enforces both. At the time of writing (2026-11-26) the toolkit uses 19.0 GB (`ms size` gives the current figure). Every installed tool must have licence evidence under `docs/licenses/`; non-commercial or gated weights are not installed.
+**Budget.** The toolkit (`envs/`, `models/`, `cache/`) may use at most 22 GB (raised from 15 GB by the owner on 2026-11-26 for MuseTalk) and the disk must keep at least 10 GB free; `ms doctor` enforces both. At the time of writing (2026-11-26) the toolkit uses 19.2 GB (`ms size` gives the current figure). Every installed tool must have licence evidence under `docs/licenses/`; non-commercial or gated weights are not installed.
 
 **Installed tools** (generated: `bin/ms list --md`; the table is exactly that output, so regenerate it rather than edit it; `manifest.json` also holds each tool's install steps and notes):
 
@@ -17,6 +17,7 @@ The central toolkit for local video and audio generation on a Mac, cloned to `~/
 | sfx-kit | sfx | installed | 0.07 | CC0-1.0 | 2026-11-26 | `ms sfxkit find "<on-screen moment>" [--n 8] [--json] \| ms sfxkit show <id> \| ms sfxkit path` |
 | earshot | sfx | installed | 0.3 | MIT | 2026-11-26 | `ms earshot make "<sound in words>" -o f.wav \| ms earshot sounds \| ms earshot <command> --help` |
 | musetalk | video | installed | 5 | MIT | 2026-11-26 | `ms lipsync --video base.mp4 --audio line.wav --out out.mp4 [--fp16] [--batch 8]` |
+| sound-index | sfx | installed | 0.2 | CC0-1.0 (SFX Kit) + earshot output (free for any use) | 2026-11-26 | `ms sounds find "<on-screen moment>" [--moment M] [--intensity soft\|medium\|hard] [--mood M] [--dur S] [--json] \| ms sounds show <id> \| ms sounds moments \| ms sounds path` |
 
 ## Not installed (known candidates)
 

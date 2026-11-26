@@ -89,6 +89,19 @@
       "install": "bash tools/musetalk/install.sh",
       "verified": "2026-11-26",
       "notes": "MuseTalk 1.5 lip-sync (Tencent, MIT code and weights): re-voices an existing talking-head clip with new speech, e.g. a base clip from a paid HeyGen custom avatar or a filmed person (with consent) + a Kokoro voiceover. Runs on the Apple GPU (MPS); face tracking (mmpose DWPose + S3FD) runs on CPU and is cached per base clip in cache/musetalk. Measured on the M1 Max: a 6 s line on a 10.7 s 704x1216 base clip took 384 s the first time (face tracking 232 s, generation 43 s at 3.5 fps, blending ~95 s) and much less on reuse; peak memory footprint 15 GB. The model works on a 256x256 face crop, so close-ups at 1080p look softer around the mouth. Cautions in the evidence file: weights trained partly on HDTF (authors suggest asking HDTF's owners about commercial use) and the face-parsing weights were trained on CelebAMask-HQ. mmcv 2.0.1 is built from source with three flag patches (install.sh). All checkpoints load weights-only; the DWPose checkpoint is converted to tensors-only. size_gb: env 1.0 + weights 3.9 + S3FD 0.1 (models/torch)."
+    },
+    {
+      "id": "sound-index",
+      "kind": "sfx",
+      "status": "installed",
+      "env": "models/sound-index",
+      "license": "CC0-1.0 (SFX Kit) + earshot output (free for any use)",
+      "license_source": "docs/licenses/sound-index.txt",
+      "size_gb": 0.2,
+      "invoke": "ms sounds find \"<on-screen moment>\" [--moment M] [--intensity soft|medium|hard] [--mood M] [--dur S] [--json] | ms sounds show <id> | ms sounds moments | ms sounds path",
+      "install": "bin/ms sounds build",
+      "verified": "2026-11-26",
+      "notes": "Derived data, no new download: one index over SFX Kit (320), one canonical take of each earshot design (922, rendered into models/sound-index/earshot/) and the 7 sfx-synth presets. Every file is measured (onset, peak, decay, loudest-150 ms RMS and K-weighted LUFS, true sample peak, brightness) and classified into a primary on-screen moment, secondary moments, intensity, character and moods. Writes index.json, catalogue.md and by-moment/ symlink folders. Needs sfx-kit and earshot installed first. Rebuild: about 10 s when the earshot takes exist, about 5-10 min from scratch. The content engine's sound designer reads index.json."
     }
   ]
 }

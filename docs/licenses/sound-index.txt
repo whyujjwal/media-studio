@@ -1,0 +1,11 @@
+SOURCE: built locally by tools/sounds/build_index.py (ms sounds build); nothing is downloaded.
+TOOL: sound-index (ms sounds), saved 2026-11-26
+CONTENTS: models/sound-index/ = index.json, catalogue.md, by-moment/ (symlinks), earshot/ (rendered WAVs).
+LICENCE OF THE PARTS:
+  - SFX Kit sounds and their data: CC0-1.0 (see docs/licenses/sfx-kit.txt). The index only points at the kit's files.
+  - earshot takes in models/sound-index/earshot/: rendered locally with earshot (MIT code). Per earshot's README,
+    everything it renders belongs to whoever rendered it, free for any use including commercial, no credit needed
+    (see docs/licenses/earshot.txt).
+  - sfx-synth takes: own code (MIT), output free for any use.
+  - The index data (measurements, classifications) is own work, MIT like the rest of this repo.
+VERDICT: usable for anything, commercial included. Optional credit: "SFX Kit by Wyzowl".
