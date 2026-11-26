@@ -1,0 +1,18 @@
+SOURCE: https://github.com/Leonxlnx/earshot
+TOOL: earshot (ms earshot), saved 2026-11-26
+PINNED: commit 7a7f7c5c70d4a763a1eca4b3666af7c77e313f97 (2026-11-20), package version 1.0.0, installed with the [mcp] extra only into envs/earshot (Python 3.12, 0.30 GB).
+NOT INSTALLED: the [listen] extra (torch, transformers, librosa and two listening models, about 2.2 GB on disk: CLAP laion/larger_clap_general and MIT/ast-finetuned-audioset). It does not fit the 15 GB budget. Without it, make, sounds, recipe, pack, the bank, kits and the MCP make tools work; describe/match/rank/find/compare/critique/build-with-ears do not.
+LICENSE: MIT for the code. Rendered sounds belong to whoever rendered them, free for any use including commercial, no credit needed. The learned sounds come from public-domain/CC0 recordings (credited inside the package).
+VERDICT: usable for a public promo. No model weights are installed; nothing is downloaded when a sound is made.
+CACHE: ms sets EARSHOT_HOME=cache/earshot so nothing is written under ~/.cache/earshot. numba caches inside envs/earshot.
+
+----- EXCERPT 1: README.md "Licence" (commit above) -----
+MIT for the code (see LICENSE). Everything earshot renders (make, sfx, kit, forge) belongs to
+whoever rendered it: free for any use, commercial too, without credit. The learned sounds, beds, drums and instrument
+notes come from recordings in the public domain (BigSoundBank, Kenney, VCSL, VSCO-2 CE, Karoryfer and CC0 uploads on
+Freesound, all CC0 or an explicit public-domain dedication), each recording credited in
+earshot/data/resyn/CREDITS.md, earshot/data/textures/CREDITS.md, earshot/data/drums/CREDITS.md ...
+
+----- EXCERPT 2: LICENSE -----
+MIT License
+Copyright (c) 2026 Leon Lin

@@ -50,6 +50,32 @@
       "install": "ms run uv python install 3.12 && ms run uv venv --python 3.12 envs/music && ms run uv pip install --python envs/music/bin/python -r tools/music/requirements.lock && ms run envs/music/bin/hf download ACE-Step/Ace-Step1.5 --revision 19671f406d603126926c1b7e2adc169acbcade22 --include \"acestep-v15-turbo/*\" \"vae/*\" \"Qwen3-Embedding-0.6B/*\" config.json README.md && ms run envs/music/bin/hf download ACE-Step/acestep-5Hz-lm-0.6B --revision 148d8ea0225bdab342ee1ae3a354275ccd60ca80 --include added_tokens.json chat_template.jinja config.json merges.txt model.safetensors special_tokens_map.json tokenizer.json tokenizer_config.json vocab.json README.md && (cd models/hf/hub && shasum -a 256 -c ../../../tools/music/models.sha256)",
       "verified": "2026-11-17",
       "notes": "Gate: passed. ACE-Step 1.5, MIT for code and weights, ungated (evidence and the 28 model files with sha256 in the evidence file; tools/music/models.sha256 is what the last install step checks). Runs on Apple silicon through MLX: DiT acestep-v15-turbo (8 steps) + VAE + Qwen3-Embedding-0.6B + the 5 Hz 0.6B language model, 7.71 GB download (the 1.7B LM and the full 10.09 GB bundle were not needed). size_gb is envs/music (1.44) + those model files (7.18) in models/hf; the Python 3.12 interpreter (upstream requires <3.13, so not 3.13) and the uv wheel cache are shared and not counted. tools/music/requirements.lock pins all 130 packages (== versions plus the upstream git commit ca1e85fe). Measured on the M1 Max on a quiet machine: the 20 s gate clip (seed 7) took 51 s wall (35 s model load, 11 s generation), a 57 s clip 74 s, a 120 s clip (the cap) 95 s. Generation itself stays 10-50 s, but start-up and the 7 GB weight load are disk-bound: with other sessions loading the Mac (load average 30-50) the same 20 s command took 1298 s and 4582 s of wall time, with 'generated in 10s'. Run it on a quiet machine. Peak resident memory 14.9 GB, but peak memory footprint 45 GB for 20 s and about 66 GB from 57 s up (unified memory incl. compressed): run it alone, not next to a render. Output: instrumental stereo 48 kHz 16-bit WAV of exactly --dur seconds, -1 dBFS peak. The model ends a clip 0.8-7.7 s early and then goes near-silent (16-seed sweep), so gen.py asks for 10 s more, cuts at --dur with a 0.25 s fade, and tries the next seed (up to 3) if the music still ends early or has a quiet gap of 0.5 s or more; the seed used is printed. Apply a longer fade-out in the mix. The language model picks its own tempo unless told (it answered 80 to '104 bpm'), so a 'NNN bpm' in the prompt or --bpm is passed on as a fixed tempo; detected tempo of the clips then matched (104.2). The model does not follow a build-and-release arc on request; it tends to start quiet, rise and plateau, so shape the dynamics with gain automation in the mix and pick a seed by its envelope. Known-good prompt: dark minimal electronic instrumental underscore, 104 bpm, pulsing sub bass, soft evolving pads, muted arpeggio, subtle hi-hats, slowly building tension and intensity to a peak in the middle, then releasing into a calm outro, no vocals, no lead melody, low fatigue. Same seed and prompt gave bit-identical output in two separate processes. Models are read offline from pinned revisions in models/hf; nothing is downloaded when it runs."
+    },
+    {
+      "id": "sfx-kit",
+      "kind": "sfx",
+      "status": "installed",
+      "env": "models/sfx-kit",
+      "license": "CC0-1.0",
+      "license_source": "docs/licenses/sfx-kit.txt",
+      "size_gb": 0.07,
+      "invoke": "ms sfxkit find \"<on-screen moment>\" [--n 8] [--json] | ms sfxkit show <id> | ms sfxkit path",
+      "install": "ms run git clone --filter=blob:none https://github.com/wyzowl/sfx-kit models/sfx-kit && git -C models/sfx-kit checkout 92780e7ab0cdfb557497a988089c47f46e8c7412 && rm -rf models/sfx-kit/.git",
+      "verified": "2026-11-26",
+      "notes": "Wyzowl SFX Kit 1.0.0: 320 designed sound effects (WAV 48 kHz 24-bit) in 28 categories, each with use_for/avoid_for, a sync point (start the sound at moment - sync.at), fits_seconds and under_voiceover_db. Loudness-matched across the kit. Read models/sfx-kit/GUIDE.md for the moment-to-sound table. Search runs on node (no Python env). Prefer it over ms sfx for finished pieces; use earshot when the kit has nothing that fits."
+    },
+    {
+      "id": "earshot",
+      "kind": "sfx",
+      "status": "installed",
+      "env": "envs/earshot",
+      "license": "MIT",
+      "license_source": "docs/licenses/earshot.txt",
+      "size_gb": 0.3,
+      "invoke": "ms earshot make \"<sound in words>\" -o f.wav | ms earshot sounds | ms earshot <command> --help",
+      "install": "ms run uv venv --python 3.12 envs/earshot && ms run uv pip install --python envs/earshot/bin/python \"earshot[mcp] @ git+https://github.com/Leonxlnx/earshot@7a7f7c5c70d4a763a1eca4b3666af7c77e313f97\"",
+      "verified": "2026-11-26",
+      "notes": "earshot 1.0.0: renders sound effects from words from a catalogue of 922 designs (UI, foley, ambience beds, game, chip, drums, film/motion effects), CPU only, no model, no network. Base + mcp extra only; the listen extra (2.2 GB of models: describe, match, rank, critique, build's ears) is not installed because it does not fit the budget. First call compiles numba loops (about 40 s); later calls are fast. ms sets EARSHOT_HOME to cache/earshot."
     }
   ]
 }

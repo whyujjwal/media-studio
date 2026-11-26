@@ -2,9 +2,9 @@
 
 The central toolkit for local video and audio generation on this Mac, at `/Users/ujjwalraj/Developer/media-studio` (its own git repo). Tools are installed once, here, so no project reinstalls models.
 
-**Calling it.** Use the absolute path `/Users/ujjwalraj/Developer/media-studio/bin/ms`; it is not on PATH and must not be added. Commands: `ms doctor`, `ms size`, `ms list [--md]`, `ms run <cmd...>`, `ms sfx`, `ms tts`, `ms transcribe`, `ms music gen`. Each tool's exact call is in the `invoke` column below; `ms <command> --help` lists its options.
+**Calling it.** Use the absolute path `/Users/ujjwalraj/Developer/media-studio/bin/ms`; it is not on PATH and must not be added. Commands: `ms doctor`, `ms size`, `ms list [--md]`, `ms run <cmd...>`, `ms sfx`, `ms sfxkit`, `ms earshot`, `ms tts`, `ms transcribe`, `ms music gen`. Each tool's exact call is in the `invoke` column below; `ms <command> --help` lists its options.
 
-**Budget.** The toolkit (`envs/`, `models/`, `cache/`) may use at most 15 GB and the disk must keep at least 10 GB free; `ms doctor` enforces both. At the time of writing (2026-11-18) the toolkit uses 12.2 GB (`ms size` gives the current figure). Every installed tool must have licence evidence under `docs/licenses/`; non-commercial or gated weights are not installed.
+**Budget.** The toolkit (`envs/`, `models/`, `cache/`) may use at most 15 GB and the disk must keep at least 10 GB free; `ms doctor` enforces both. At the time of writing (2026-11-26) the toolkit uses 12.8 GB (`ms size` gives the current figure). Every installed tool must have licence evidence under `docs/licenses/`; non-commercial or gated weights are not installed.
 
 **Installed tools** (generated: `bin/ms list --md`; the table is exactly that output, so regenerate it rather than edit it; `manifest.json` also holds each tool's install steps and notes):
 
@@ -14,6 +14,8 @@ The central toolkit for local video and audio generation on this Mac, at `/Users
 | kokoro-tts | speech | installed | 0.97 | Apache-2.0 | 2026-11-17 | `ms tts "<text>" --out f.wav [--voice am_michael]` |
 | parakeet-asr | speech | installed | 0.43 | CC-BY-4.0 | 2026-11-17 | `ms transcribe f.wav` |
 | ace-step | music | installed | 8.63 | MIT | 2026-11-17 | `ms music gen --prompt "<text>" --dur <s> --out f.wav [--seed N] [--bpm N]` |
+| sfx-kit | sfx | installed | 0.07 | CC0-1.0 | 2026-11-26 | `ms sfxkit find "<on-screen moment>" [--n 8] [--json] \| ms sfxkit show <id> \| ms sfxkit path` |
+| earshot | sfx | installed | 0.3 | MIT | 2026-11-26 | `ms earshot make "<sound in words>" -o f.wav \| ms earshot sounds \| ms earshot <command> --help` |
 
 ## Not installed (known candidates)
 

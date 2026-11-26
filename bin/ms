@@ -11,6 +11,8 @@
 #   ms tts TEXT ...   speak text with Kokoro (tools/speech/tts.py in envs/speech)
 #   ms transcribe F   transcribe audio with Parakeet (tools/speech/transcribe.py in envs/speech)
 #   ms music gen ...  generate an instrumental clip with ACE-Step 1.5 (tools/music/gen.py in envs/music)
+#   ms sfxkit ...     search the CC0 SFX Kit library (tools/sfxkit/find.mjs over models/sfx-kit)
+#   ms earshot ...    earshot sound effects from words (envs/earshot)
 #
 # To add a subcommand: add a branch to the case statement at the bottom and keep
 # the real work in lib/ (or a tool's own script run through `ms run`).
@@ -50,6 +52,8 @@ export ORT_DISABLE_TELEMETRY=1
 # ACE-Step's handler keeps a .cache/acestep/ folder under this root, and under the current
 # directory when it is unset, which dropped a stray .cache/ into whatever folder it ran from.
 export ACESTEP_PROJECT_ROOT="$MS_ROOT/cache/acestep"
+# earshot otherwise keeps its cache under ~/.cache/earshot.
+export EARSHOT_HOME="$MS_ROOT/cache/earshot"
 
 usage() {
   cat <<'EOF'
@@ -67,6 +71,10 @@ usage: ms <command> [args]
                   print the transcript of an audio or video file (local Parakeet model)
   music gen --prompt TEXT --dur S --out F.wav [--seed N] [--bpm N]
                   generate an instrumental music clip with a local ACE-Step 1.5 model (ms music gen --help)
+  sfxkit find "<on-screen moment>" [--n 8] [--json] | show ID | path
+                  search the 320-sound CC0 SFX Kit (designed sounds with sync points)
+  earshot make "<sound in words>" -o F.wav  (or any earshot command)
+                  render a sound effect from words with earshot (922 designs, CPU, no model)
   help            show this message
 
 env: MS_BUDGET_GB (default 15), MS_MIN_FREE_GB (default 10)
@@ -136,6 +144,18 @@ EOF
       exit 1
     fi
     exec "$music_python" "$MS_ROOT/tools/music/gen.py" "$@"
+    ;;
+  sfxkit)
+    if ! command -v node >/dev/null 2>&1; then echo "ms: node not found on PATH (node >= 22 is required)" >&2; exit 1; fi
+    exec node "$MS_ROOT/tools/sfxkit/find.mjs" "$@"
+    ;;
+  earshot)
+    earshot_bin="$MS_ROOT/envs/earshot/bin/earshot"
+    if [ ! -x "$earshot_bin" ]; then
+      echo "ms: earshot is not installed (envs/earshot); run its install steps from manifest.json (id earshot)" >&2
+      exit 1
+    fi
+    exec "$earshot_bin" "$@"
     ;;
   help|-h|--help) usage ;;
   "") usage >&2; exit 2 ;;

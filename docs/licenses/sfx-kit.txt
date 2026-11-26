@@ -1,0 +1,15 @@
+SOURCE: https://github.com/wyzowl/sfx-kit (also https://huggingface.co/datasets/wyzowl/sfx-kit)
+TOOL: sfx-kit (ms sfxkit), saved 2026-11-26
+PINNED: commit 92780e7ab0cdfb557497a988089c47f46e8c7412 (2026-10-20), version 1.0.0. Installed at models/sfx-kit (66 MB, .git removed).
+LICENSE: CC0-1.0 for the 320 WAV files and all data (sounds.json, catalogue.md, analysis.json).
+VERDICT: usable for anything, commercial included, no credit required. Optional credit: "SFX Kit by Wyzowl".
+NOTE: every sound is synthesised by code (no recordings or third-party libraries), per the README.
+
+----- EXCERPT 1: README.md, "Licence" (commit above) -----
+CC0 1.0 Universal: no rights reserved. Use the sounds and the data for anything, commercial or not, change
+them, and share them, with no need to ask or credit. If you'd like to give credit, though, it's welcome: "SFX Kit by
+Wyzowl".
+
+----- EXCERPT 2: LICENSE, first lines -----
+Creative Commons Legal Code
+CC0 1.0 Universal
